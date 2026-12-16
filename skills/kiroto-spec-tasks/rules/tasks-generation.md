@@ -132,6 +132,7 @@ Before writing `tasks.md`, review the draft task plan and repair local issues un
 
 ### Executability Review
 
+- Every major task has at least one sub-task, and no work is described only on a major task.
 - Every sub-task must be executable as written, usually within 1-3 hours.
 - Every sub-task must produce a verifiable deliverable (behavior, artifact, endpoint, UI state, config, migration, test, or integration result).
 - Every executable sub-task must include at least one detail bullet that states the observable completion condition.
@@ -168,8 +169,8 @@ Before writing `tasks.md`, review the draft task plan and repair local issues un
 - **Level 1**: Major tasks (1, 2, 3, 4...)
 - **Level 2**: Sub-tasks (1.1, 1.2, 2.1, 2.2...)
 - **No deeper nesting** (no 1.1.1)
-- If a major task would contain only a single actionable item, collapse the structure and promote the sub-task to the major level (e.g., replace `1.1` with `1.`).
-- When a major task exists purely as a container, keep the checkbox description concise and avoid duplicating detailed bullets—reserve specifics for its sub-tasks.
+- Every executable task is a sub-task numbered `X.Y`. `/kiroto-impl` runs only sub-tasks and treats major tasks as grouping headers, so a major task with a single actionable item still gets one sub-task (`3.` as the header, `3.1` for the work).
+- Keep the major task's checkbox description concise and avoid duplicating detailed bullets—reserve specifics for its sub-tasks.
 
 ### Sequential Numbering
 - Major tasks MUST increment: 1, 2, 3, 4, 5...
