@@ -1,0 +1,10 @@
+{
+  "name": "kiroto",
+  "description": "Kiro-style spec-driven development for Claude Code: requirements, design, tasks, then implementation where Claude picks the parallel approach and the verification method that fit the work. A fork of cc-sdd.",
+  "version": "1.0.0",
+  "author": {
+    "name": "jelitz"
+  },
+  "license": "MIT",
+  "keywords": ["spec-driven-development", "kiro", "cc-sdd", "parallel-agents", "verification"]
+}

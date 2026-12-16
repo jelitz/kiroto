@@ -1,0 +1,14 @@
+{
+  "name": "kiroto",
+  "description": "Kiro-style spec-driven development harness, forked from cc-sdd",
+  "owner": {
+    "name": "jelitz"
+  },
+  "plugins": [
+    {
+      "name": "kiroto",
+      "source": "./",
+      "description": "Requirements, design, tasks, and implementation skills with parallel work and verification guides"
+    }
+  ]
+}

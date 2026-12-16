@@ -1,0 +1,30 @@
+name: Upstream release check
+
+# gotalab/cc-sdd에 새 릴리스(패치 포함)가 나오면 이 레포에 이슈를 연다.
+# 이슈는 레포 소유자에게 할당되므로 GitHub 알림 설정에 따라 메일이 온다.
+
+on:
+  schedule:
+    - cron: "17 0 * * *" # 매일 09:17 KST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "새 릴리스가 없어도 시험 이슈를 연다"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || 'false' }}
+        run: bash .github/scripts/upstream-release-check.sh
