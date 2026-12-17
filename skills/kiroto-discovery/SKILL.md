@@ -1,8 +1,7 @@
 ---
 name: kiroto-discovery
-description: Entry point for new work. Determines the best action path or work decomposition (update existing spec, create new spec, mixed decomposition, or no spec needed) and refines ideas through structured dialogue.
-disable-model-invocation: true
-allowed-tools: Read, Write, Glob, Grep, Agent, WebSearch, WebFetch, AskUserQuestion
+description: Clarifies what to build before any code or spec is written. Checks existing specs, asks questions, compares approaches, and decides whether the work updates an existing spec, needs one or more new specs, or needs no spec. Use when the user brings a new software feature or product idea whose requirements, scope, or design are still open, wants to plan or spec out a change, or describes work large enough to split into several specs. Do not use for bug fixes, config changes, small well-defined edits, questions about existing code, or continuing a spec that is already in progress.
+allowed-tools: Read, Write, Glob, Grep, Agent, Skill, WebSearch, WebFetch, AskUserQuestion
 argument-hint: <idea-or-request>
 ---
 
@@ -35,13 +34,13 @@ Based on the user's request and the metadata from Step 1, determine which path a
 - The request is an extension, enhancement, or fix within an existing spec's domain
 - Every meaningful part of the request fits that same spec boundary
 - Any remaining small follow-up work can be handled directly without creating a new spec
-- Skip remaining steps
+- Skip Steps 3-7
 
 **Path B: No spec needed**
 - The request is a bug fix, config change, simple refactor, or trivial addition
 - No meaningful part of the request needs a new or updated spec boundary
 - The request does not need to update an existing spec either
-- Skip remaining steps
+- Skip Steps 3-7
 
 **Path C: New single-scope feature**
 - The request is new, doesn't overlap with existing specs, and fits in one spec
@@ -54,7 +53,8 @@ Based on the user's request and the metadata from Step 1, determine which path a
 - Use this path only when at least one genuinely new spec boundary is needed
 
 For Path C/D/E, present the determined path (or mixed decomposition) to the user and confirm before proceeding.
-For Path A/B, recommend the next action and stop.
+For Path A, name the existing spec and confirm with the user that it should be updated, then go to Step 8.
+For Path B, go straight to Step 8.
 
 ### Step 3: Deep Context Loading
 
@@ -120,7 +120,7 @@ If the viability check reveals issues, present them to the user and revisit the 
 
 ### Step 7: Write Files to Disk
 
-Write these files before suggesting any next command. Conversation text does not survive the session, so discovery analysis that exists only in the chat is lost.
+Write these files before starting the next phase. Conversation text does not survive the session, so discovery analysis that exists only in the chat is lost.
 
 **For Path C (single spec)**:
 
@@ -229,26 +229,27 @@ Path E rules:
 **Re-entry (roadmap.md already exists)**:
 Use the Write tool to create the next new spec's brief.md. Update roadmap.md with Write tool if scope/ordering changed, preserving completed items and prior phases.
 
-### Step 8: Suggest Next Steps
+### Step 8: Start the Next Phase
 
-Suggest the next command and stop. Do NOT automatically run downstream spec generation from this skill.
+The user has already confirmed the direction, so run the next phase yourself through the Skill tool instead of asking them to type a command. If they asked only for discovery or want to stop here, say in plain words what comes next and stop.
 
-- Path A: `/kiroto-spec-requirements {feature}` to update the existing spec
-- Path B: Recommend direct implementation without creating a spec. When implementing it, use `${CLAUDE_PLUGIN_ROOT}/rules/parallel-work.md` to decide how to split the work, if at all, and `${CLAUDE_PLUGIN_ROOT}/rules/verification.md` to decide how to verify it
-- Path C: Default to `/kiroto-spec-init <feature-name>`
-  - Optional fast path: `/kiroto-spec-quick <feature-name>` when the user explicitly wants to continue immediately
-- Path D: Default to `/kiroto-spec-batch` (creates all specs in parallel based on roadmap.md dependency order)
-  - Optional cautious path: `/kiroto-spec-init <first-feature-name>` when the user wants to validate the first slice before batching the rest
-- Path E: Choose the next command based on the new-spec portion of the decomposition
-  - If there is exactly one new spec: `/kiroto-spec-init <new-feature-name>`
-  - If there are multiple new specs: `/kiroto-spec-batch`
-  - Also note which existing specs should be revisited with `/kiroto-spec-requirements <feature>`
-- Re-entry: `/kiroto-spec-init <next-feature-name>` or `/kiroto-spec-batch` if multiple specs remain
+- Path A: Run `kiroto-spec-requirements {feature}` to update the existing spec
+- Path B: No spec is needed. If the user asked for the change, implement it directly; if they only asked how to proceed, say so and stop. When implementing it, use `${CLAUDE_PLUGIN_ROOT}/rules/parallel-work.md` to decide how to split the work, if at all, and `${CLAUDE_PLUGIN_ROOT}/rules/verification.md` to decide how to verify it
+- Path C: Run `kiroto-spec-init <feature-name>`, which continues into requirements
+  - Fast path: `kiroto-spec-quick <feature-name>` only when the user asked to go through the spec phases in one pass
+- Path D: Ask the user which way to proceed, then run their choice
+  - `kiroto-spec-batch` (recommended by default): creates all specs in parallel based on roadmap.md dependency order. Tell the user that it records requirements, design, and tasks as approved without asking in between
+  - `kiroto-spec-init <first-feature-name>`: takes the first spec through the normal approvals before the rest
+- Path E: Choose based on the new-spec portion of the decomposition
+  - If there is exactly one new spec: run `kiroto-spec-init <new-feature-name>`
+  - If there are multiple new specs: ask as in Path D
+  - Also note which existing specs still need a requirements update
+- Re-entry: Run `kiroto-spec-init <next-feature-name>`, or ask as in Path D if multiple specs remain
 
 If the decomposition contains only existing-spec updates plus direct implementation candidates, do NOT use Path E. Prefer Path A when one existing spec is the clear home, or recommend the existing-spec update plus direct implementation work without creating roadmap entries.
 
 ## Critical Constraints
-- **Files on disk are the source of continuity**: For Path C/D/E, create brief.md and roadmap.md as needed before suggesting the next command. Do NOT leave discovery results only in conversation text.
+- **Files on disk are the source of continuity**: For Path C/D/E, create brief.md and roadmap.md as needed before starting the next phase. Do NOT leave discovery results only in conversation text.
 
 ## Safety & Fallback
 

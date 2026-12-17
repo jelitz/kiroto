@@ -1,7 +1,7 @@
 ---
 name: kiroto-validate-design
 description: Interactive technical design quality review and validation. Use when reviewing design before implementation.
-allowed-tools: Read, Grep, Glob, AskUserQuestion
+allowed-tools: Read, Edit, Grep, Glob, Skill, AskUserQuestion
 argument-hint: <feature-name>
 metadata:
   shared-rules: "design-review.md"
@@ -77,21 +77,22 @@ Provide output in the language specified in spec.json with:
 ## Safety & Fallback
 
 ### Error Scenarios
-- **Missing Design**: If design.md doesn't exist, stop with message: "Run `/kiroto-spec-design {feature}` first to generate design document"
+- **Missing Design**: If design.md doesn't exist, say so, offer to generate the design first, and invoke `kiroto-spec-design {feature}` when the user agrees
 - **Design Not Generated**: If design phase not marked as generated in spec.json, warn but proceed with review
 - **Empty Steering Directory**: Warn user that project context is missing and may affect review quality
 - **Language Undefined**: Default to English (`en`) if spec.json doesn't specify language
 
 ### Next Phase: Task Generation
 
+If `tasks.md` already exists or the user asked only for a review, stop after the assessment. Otherwise continue yourself instead of asking them to type a command.
+
 **If Design Passes Validation (GO Decision)**:
-- Apply any suggested improvements if agreed
-- Run `/kiroto-spec-tasks {feature}` to generate implementation tasks
-- Or `/kiroto-spec-tasks {feature} -y` to auto-approve and proceed directly
+- Apply any suggested improvements the user agrees to
+- GO is a review result, not the user's approval. Ask whether they approve `design.md`, unless spec.json already records the approval and the design did not change
+- Once approved, set `approvals.design.approved: true` in spec.json and invoke `kiroto-spec-tasks {feature}` through the Skill tool. Do not add `-y`; it would approve the task list as well
 
 **If Design Needs Revision (NO-GO Decision)**:
-- Address critical issues identified in review
-- Re-run `/kiroto-spec-design {feature}` with improvements
-- Re-validate with `/kiroto-validate-design {feature}`
+- Ask the user whether to revise the design for the critical issues
+- When they agree, invoke `kiroto-spec-design {feature}` with those issues as input, then offer to validate again
 
 **Note**: Design validation is recommended but optional. Quality review helps catch issues early.

@@ -46,7 +46,7 @@ Create report in the language specified in spec.json covering:
 3. **Task Breakdown**: If tasks exist, show completed/remaining counts
 4. **Boundary Context**: Upstream/downstream, out-of-boundary, and allowed dependency notes when available
 5. **Revalidation Watchlist**: Downstream or adjacent work likely affected by changes to this spec
-6. **Next Actions**: What needs to be done next
+6. **Next Actions**: What needs to be done next. Offer to run the next spec phase yourself; for implementation, give `/kiroto-impl {feature}`, which only the user can start
 7. **Blockers**: Any issues preventing progress
 
 **Format**: Clear, scannable format with emojis for status
@@ -61,7 +61,7 @@ Create report in the language specified in spec.json covering:
 
 **Incomplete Spec**:
 - **Warning**: Identify which files are missing
-- **Suggested Action**: Point to next phase command
+- **Action**: Offer to run the next missing phase, and run it when the user agrees
 
 ### List All Specs
 

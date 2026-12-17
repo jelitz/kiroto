@@ -1,7 +1,7 @@
 ---
 name: kiroto-spec-requirements
 description: Generate EARS-format requirements based on project description and steering context. Use when generating requirements from project description.
-allowed-tools: Read, Write, Edit, Glob, Grep, Agent, WebSearch, WebFetch, AskUserQuestion
+allowed-tools: Read, Write, Edit, Glob, Grep, Agent, Skill, WebSearch, WebFetch, AskUserQuestion
 metadata:
   shared-rules: "ears-format.md, requirements-review-gate.md"
 ---
@@ -70,7 +70,7 @@ After all research completes, synthesize findings in main context before generat
 ### Step 5: Finalize and Update Metadata
 - Write `docs/specs/{feature}/requirements.md` only after the requirements review gate passes
 - Set `phase: "requirements-generated"`
-- Set `approvals.requirements.generated: true`
+- Set `approvals.requirements.generated: true, approved: false`
 - Update `updated_at` timestamp
 
 ## Important Constraints
@@ -105,7 +105,7 @@ Provide output in the language specified in spec.json with:
 1. **Generated Requirements Summary**: Brief overview of major requirement areas
 2. **Document Status**: Confirm requirements.md updated and spec.json metadata updated
 3. **Review Gate**: Confirm the requirements review gate passed
-4. **Next Steps**: Guide user on how to proceed (approve and continue, or modify)
+4. **Next Step**: Ask for approval (see Next Phase)
 
 **Format Requirements**:
 - Use Markdown headings for clarity
@@ -124,12 +124,12 @@ Provide output in the language specified in spec.json with:
 
 ### Next Phase: Design Generation
 
-**If Requirements Approved**:
-- **Optional Gap Analysis** (for existing codebases):
-  - Run `/kiroto-validate-gap {feature}` to analyze implementation gap
-  - Recommended for brownfield projects; skip for greenfield
-- Run `/kiroto-spec-design {feature}` to proceed to design phase
-- Or `/kiroto-spec-design {feature} -y` to auto-approve requirements and proceed directly
+Ask the user once whether `requirements.md` covers everything they expect and whether they approve it. For an existing codebase, offer a gap analysis in the same question when it would help. Then act on the answer yourself instead of asking them to type a command:
 
-**If Modifications Needed**:
-- Provide feedback and re-run `/kiroto-spec-requirements {feature}`
+- **Approved**: Set `approvals.requirements.approved: true` in spec.json, then invoke `kiroto-spec-design {feature}` through the Skill tool
+- **Gap analysis first**: Record the approval if they gave it, then invoke `kiroto-validate-gap {feature}`
+- **Changes requested**: Revise `requirements.md`, run the review gate again, and ask again
+
+Approval comes only from the user's answer. Never set `approved: true` on your own judgment.
+
+When `kiroto-spec-quick` or `kiroto-spec-batch` drives the phases, skip this section; that skill sets the order and the approvals.

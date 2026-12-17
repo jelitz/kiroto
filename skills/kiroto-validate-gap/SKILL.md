@@ -1,7 +1,7 @@
 ---
 name: kiroto-validate-gap
 description: Analyze implementation gap between requirements and existing codebase. Use when planning integration with existing systems.
-allowed-tools: Read, Write, Grep, Glob, WebSearch, WebFetch
+allowed-tools: Read, Write, Edit, Grep, Glob, Skill, WebSearch, WebFetch
 argument-hint: <feature-name>
 metadata:
   shared-rules: "gap-analysis.md"
@@ -73,7 +73,7 @@ Provide output in the language specified in spec.json with:
 
 1. **Analysis Summary**: Brief overview of scope, challenges, and recommendations
 2. **Document Status**: Confirm analysis approach used
-3. **Next Steps**: Guide user on proceeding to design phase
+3. **Next Step**: Continue toward the design phase (see Next Phase)
 
 **Format Requirements**:
 - Use Markdown headings for clarity
@@ -83,7 +83,7 @@ Provide output in the language specified in spec.json with:
 ## Safety & Fallback
 
 ### Error Scenarios
-- **Missing Requirements**: If requirements.md doesn't exist, stop with message: "Run `/kiroto-spec-requirements {feature}` first to generate requirements"
+- **Missing Requirements**: If requirements.md doesn't exist, say so, offer to generate requirements first, and invoke `kiroto-spec-requirements {feature}` when the user agrees
 - **Requirements Not Approved**: If requirements not approved, warn user but proceed (gap analysis can inform requirement revisions)
 - **Empty Steering Directory**: Warn user that project context is missing and may affect analysis quality
 - **Complex Integration Unclear**: Flag for comprehensive research in design phase rather than blocking
@@ -91,9 +91,12 @@ Provide output in the language specified in spec.json with:
 
 ### Next Phase: Design Generation
 
-**If Gap Analysis Complete**:
-- Review gap analysis insights
-- Run `/kiroto-spec-design {feature}` to create technical design document
-- Or `/kiroto-spec-design {feature} -y` to auto-approve requirements and proceed directly
+If `design.md` already exists or the user asked only for the analysis, stop after the summary. Otherwise continue yourself instead of asking them to type a command:
+
+- **The findings change the requirements**: Propose the changes, update `requirements.md` once the user agrees, and ask them to approve it
+- **Requirements not approved yet**: Ask the user whether they approve `requirements.md`
+- **Requirements approved and unaffected by the findings**: Invoke `kiroto-spec-design {feature}` through the Skill tool
+
+When the user approves, set `approvals.requirements.approved: true` in spec.json and invoke `kiroto-spec-design {feature}`. Approval comes only from the user's answer.
 
 **Note**: Gap analysis is optional but recommended for brownfield projects to inform design decisions.

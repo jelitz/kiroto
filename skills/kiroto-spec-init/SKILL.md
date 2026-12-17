@@ -1,7 +1,7 @@
 ---
 name: kiroto-spec-init
 description: Initialize a new specification with detailed project description
-allowed-tools: Bash, Read, Write, Glob, AskUserQuestion
+allowed-tools: Bash, Read, Write, Glob, Skill, AskUserQuestion
 argument-hint: <project-description>
 ---
 
@@ -27,7 +27,7 @@ Generate a unique feature name from the project description ($ARGUMENTS) and ini
    - Write `spec.json` and `requirements.md` to spec directory
 
 ## Important Constraints
-- Do NOT generate requirements, design, or tasks. This skill only creates spec.json and requirements.md.
+- Do NOT generate requirements, design, or tasks in this skill. It only creates spec.json and the initial requirements.md; the next phase writes the requirements.
 </instructions>
 
 ## Output Description
@@ -36,13 +36,19 @@ Provide output in the language specified in `spec.json` with the following struc
 1. **Generated Feature Name**: `feature-name` format with 1-2 sentence rationale
 2. **Project Summary**: Brief summary (1 sentence)
 3. **Created Files**: Bullet list with full paths
-4. **Next Step**: Command block showing `/kiroto-spec-requirements <feature-name>`
+4. **Next Step**: One line saying that requirements come next (see Next Phase)
 
 **Format Requirements**:
 - Use Markdown headings (##, ###)
 - Wrap commands in code blocks
 - Keep total output concise
 - Use clear, professional language per `spec.json.language`
+
+## Next Phase: Requirements
+
+Nothing created here needs approval, so continue in the same turn: invoke `kiroto-spec-requirements {feature-name}` through the Skill tool instead of asking the user to type a command. Stop after the summary only when the user asked just to create the spec.
+
+When `kiroto-spec-batch` drives the phases, skip this section; the batch sets the order.
 
 ## Safety & Fallback
 - **Ambiguous Feature Name**: If feature name generation is unclear, propose 2-3 options and ask user to select

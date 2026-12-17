@@ -216,7 +216,7 @@ Before writing any code, read the relevant sections of requirements.md and desig
 - If validation returns MANUAL_VERIFY_REQUIRED → stop and report the missing verification step
 
 **Manual mode**:
-- Suggest running `/kiroto-validate-impl {feature}` but do not auto-execute
+- Offer to run `kiroto-validate-impl {feature}`, and run it only when the user agrees
 - If review mode is `off`, treat `/kiroto-validate-impl {feature}` as mandatory before any feature-level success claim
 
 ## Critical Constraints
@@ -247,7 +247,7 @@ Before writing any code, read the relevant sections of requirements.md and desig
 
 **Tasks Not Approved or Missing Spec Files**:
 - **Stop Execution**: All spec files must exist and tasks must be approved
-- **Suggested Action**: "Complete previous phases: `/kiroto-spec-requirements`, `/kiroto-spec-design`, `/kiroto-spec-tasks`"
+- **Action**: If only the tasks approval is missing, ask the user whether they approve `tasks.md`; once they do, record it in spec.json and continue. If a spec file is missing, offer to run the missing phase
 
 **Test Failures**:
 - **Stop Implementation**: Fix failing tests before continuing

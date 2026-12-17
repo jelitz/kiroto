@@ -13,7 +13,7 @@ argument-hint: <project-description> [--auto]
 If `$ARGUMENTS` contains `--auto`, run in automatic mode:
 - Run all 4 phases in a row without asking for approval between them
 - Display progress after each phase (e.g., "Phase 1/4 complete: spec initialized")
-- Phases 2-4 end with "Next Step" messages written for standalone use; continue to the next phase instead of following them
+- Phases 2-4 end with a "Next Phase" section that asks for approval, written for standalone use; skip it and continue to the next phase
 - After Phase 4, run the final sanity review before exiting
 - Stop when the sanity review completes or a phase fails
 
@@ -104,7 +104,7 @@ Execute these 4 phases in order:
 
 Invoke `/kiroto-spec-requirements {feature-name}` via the Skill tool.
 
-Wait for completion. IGNORE any "Next Step" message (it is for standalone usage).
+Wait for completion. Skip its "Next Phase" section (it is for standalone usage).
 
 **Output Progress**: "Phase 2/4 complete: Requirements generated"
 
@@ -120,7 +120,7 @@ Wait for completion. IGNORE any "Next Step" message (it is for standalone usage)
 
 Invoke `/kiroto-spec-design {feature-name} -y` via the Skill tool. The `-y` flag auto-approves requirements.
 
-Wait for completion. IGNORE any "Next Step" message.
+Wait for completion. Skip its "Next Phase" section.
 
 **Output Progress**: "Phase 3/4 complete: Design generated"
 
@@ -138,7 +138,7 @@ Invoke `/kiroto-spec-tasks {feature-name} -y` via the Skill tool.
 
 Note: `-y` flag auto-approves requirements, design, and tasks.
 
-Wait for completion.
+Wait for completion. Skip its "Next Phase" section.
 
 **Output Progress**: "Phase 4/4 complete: Tasks generated"
 
@@ -166,7 +166,7 @@ Output final completion summary (see Output Description section) and exit.
 ### Error Handling
 - Any phase failure stops the workflow
 - Display error and current state
-- Suggest manual recovery command
+- Offer to recover from the failed phase
 
 </instructions>
 
@@ -219,7 +219,7 @@ Sanity review: PASSED | FOLLOW-UP REQUIRED
 
 Next Steps:
 1. Review generated specs (especially design.md)
-2. Optional: `/kiroto-validate-gap {feature}`, `/kiroto-validate-design {feature}`
+2. Optional: ask for a gap analysis or a design review
 3. Start implementation: `/kiroto-impl {feature}`
 ```
 
@@ -240,14 +240,14 @@ Next Steps:
 **Phase Execution Failed** (Phase 2-4):
 - Stop workflow
 - Show current state and completed phases
-- Suggest: "Continue manually from `/kiroto-spec-{next-phase} {feature}`"
+- Offer to continue from `kiroto-spec-{next-phase} {feature}`, and invoke it when the user agrees
 
 **Sanity Review Failed**:
 - Stop workflow
 - Report the exact contradiction, missing prerequisite, or task-plan issue
-- Suggest targeted follow-up with `/kiroto-spec-design {feature}`, `/kiroto-spec-tasks {feature}`, or manual edits depending on the finding
+- Offer a targeted follow-up with `kiroto-spec-design {feature}`, `kiroto-spec-tasks {feature}`, or direct edits depending on the finding, and run it when the user agrees
 
 **User Cancellation** (Interactive Mode):
 - Stop gracefully
 - Show completed phases
-- Suggest manual continuation
+- Say that the remaining phases can continue whenever the user asks

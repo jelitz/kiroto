@@ -120,16 +120,16 @@ Proceed only when the Task Plan Review Gate is satisfied and the latest task-gra
 - If auto-approve flag (`-y`) is true:
   - Set `approvals.tasks.approved: true` in spec.json
   - Display task summary (task count, major groups, parallel markers)
-  - Respond: "Tasks generated and auto-approved. Start implementation with `/kiroto-impl {feature}`"
+  - Say that the tasks were generated and auto-approved, then hand over to implementation (see Next Phase)
 - Otherwise (interactive):
   - Display a summary of the generated tasks (task count, slices, parallel markers, and the length of the longest dependency chain)
-  - Ask the user: "Tasks generated. Approve and proceed to implementation?"
+  - Ask the user whether they approve this task list
   - If the user approves:
     - Set `approvals.tasks.approved: true` in spec.json
-    - Respond: "Tasks approved. Start implementation with `/kiroto-impl {feature}`"
+    - Hand over to implementation (see Next Phase)
   - If the user wants changes:
     - Keep `approvals.tasks.approved: false`
-    - Respond with guidance on what to adjust and re-run
+    - Revise the task plan, run the review gates again, and ask again
 
 ## Critical Constraints
 - **Task Integration**: Every task must connect to the system (no orphaned work)
@@ -155,7 +155,7 @@ Provide brief summary in the language specified in spec.json:
    - Task plan review gate passed
    - Task-graph sanity review: `PASS`; report the actual mode (`independent` or `inline`)
    - Testing tasks included
-4. **Next Action**: Review tasks and proceed when ready
+4. **Next Action**: Ask for approval, or hand over to implementation if already approved
 
 **Format**: Concise
 
@@ -166,12 +166,12 @@ Provide brief summary in the language specified in spec.json:
 **Requirements or Design Not Approved**:
 - **Stop Execution**: Cannot proceed without approved requirements and design
 - **User Message**: "Requirements and design must be approved before task generation"
-- **Suggested Action**: "Run `/kiroto-spec-tasks {feature} -y` to auto-approve all (requirements, design, and tasks) and proceed"
+- **Action**: Ask the user whether they approve the unapproved documents as they stand. If they do, record it in spec.json and continue
 
 **Missing Requirements or Design**:
 - **Stop Execution**: Both documents must exist
 - **User Message**: "Missing requirements.md or design.md at `docs/specs/{feature}/`"
-- **Suggested Action**: "Complete requirements and design phases first"
+- **Action**: Offer to complete the missing phase first, and run it when the user agrees
 
 **Incomplete Requirements Coverage**:
 - **Warning**: "Not all requirements mapped to tasks. Review coverage."
@@ -180,7 +180,7 @@ Provide brief summary in the language specified in spec.json:
 **Spec Gap Found During Task Review**:
 - **Stop Execution**: Do not write a patched-over `tasks.md`
 - **User Message**: "Requirements/design do not provide enough clear coverage to generate an executable task plan"
-- **Suggested Action**: "Refine requirements.md or design.md, then re-run `/kiroto-spec-tasks {feature}`"
+- **Action**: Resolve the gap with the user, fix requirements.md or design.md, get the change approved, then generate the tasks again
 
 **Template/Rules Missing**:
 - **User Message**: "Template or rules files missing in `${CLAUDE_PLUGIN_ROOT}/`"
@@ -191,6 +191,10 @@ Provide brief summary in the language specified in spec.json:
 
 ### Next Phase: Implementation
 
-Tasks are approved in Step 4 via user confirmation. Once approved:
-- Autonomous implementation: `/kiroto-impl {feature}`
+Implementation changes code and makes commits, so only the user can start it. Once the tasks are approved, give the command and stop:
+- All pending tasks: `/kiroto-impl {feature}`
 - Specific tasks only: `/kiroto-impl {feature} 1.1,1.2`
+
+Ask the user to type it at the start of a message, here or in a new session; everything implementation needs is on disk. If they ask in other words to start implementing, reply with the command. Do not implement the tasks without it.
+
+When `kiroto-spec-quick` or `kiroto-spec-batch` drives the phases, skip this section; that skill gives the command in its final summary.

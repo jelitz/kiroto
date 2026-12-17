@@ -30,7 +30,7 @@ allowed-tools: Read, Glob, Grep, Agent
    - `## Direct Implementation Candidates`
    Do not include these in dependency-wave execution; they are awareness-only inputs for sequencing and consistency review.
 4. For each pending feature in `## Specs (dependency order)`, verify `docs/specs/<feature>/brief.md` exists
-5. If any brief.md is missing, stop and report: "Missing brief.md for: [list]. Run `/kiroto-discovery` to generate briefs first."
+5. If any brief.md is missing, stop and report: "Missing brief.md for: [list]." Offer to write them with `kiroto-discovery`, and invoke it when the user agrees
 
 ### Step 2: Build Dependency Waves
 
@@ -60,7 +60,7 @@ For each wave, dispatch all features in the wave as **parallel subagents** via t
 
 ```
 Create a complete specification for feature "{feature-name}".
-Bind the feature argument in each phase to "{feature-name}" (including `$1` or `{feature}` references). This batch uses the existing fast-track mode: supply `-y` to design and tasks before entering their approval checks. Required phase review gates still apply.
+Bind the feature argument in each phase to "{feature-name}" (including `$1` or `{feature}` references). This batch uses the existing fast-track mode: supply `-y` to design and tasks before entering their approval checks. Skip the "Next Phase" section at the end of each skill; this prompt sets the order. Required phase review gates still apply.
 
 1. Read the brief at docs/specs/{feature-name}/brief.md for feature context
 2. Read the roadmap at docs/steering/roadmap.md for project context
@@ -162,11 +162,11 @@ Next: Review generated specs, then start implementation with /kiroto-impl <featu
 - Log the error, skip the failed feature
 - Continue with remaining features in the wave
 - Report failed features in the summary
-- Suggest: "Run `/kiroto-spec-quick <feature> --auto` manually for failed features."
+- Offer to retry the failed features with `kiroto-spec-quick <feature> --auto`, and run it when the user agrees
 
 **Circular dependencies**:
 - If dependency graph has cycles, report the cycle and stop
 - Suggest: "Fix dependency ordering in roadmap.md"
 
 **Roadmap not found**:
-- Stop and report: "No roadmap.md found. Run `/kiroto-discovery` first."
+- Stop and report: "No roadmap.md found." Offer to create one with `kiroto-discovery`, and invoke it when the user agrees

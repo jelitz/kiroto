@@ -1,7 +1,7 @@
 ---
 name: kiroto-spec-design
 description: Generate comprehensive technical design translating requirements (WHAT) into architecture (HOW) with discovery process. Use when creating architecture from requirements.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Agent
+allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Agent, Skill
 argument-hint: <feature-name> [-y]
 metadata:
   shared-rules: "design-principles.md, design-discovery-full.md, design-discovery-light.md, design-synthesis.md, design-review-gate.md"
@@ -153,7 +153,7 @@ Provide brief summary in the language specified in spec.json:
 2. **Discovery Type**: Which discovery process was executed (full/light/minimal)
 3. **Key Findings**: 2-3 critical insights from discovery that shaped the design
 4. **Review Gate**: Confirm the design review gate passed
-5. **Next Action**: Approval workflow guidance (see Safety & Fallback)
+5. **Next Action**: Ask for approval (see Next Phase)
 6. **Research Log**: Confirm `research.md` updated with latest decisions
 
 **Format**: Concise Markdown - this is the command output, not the design document itself
@@ -167,12 +167,12 @@ Provide brief summary in the language specified in spec.json:
 **Requirements Not Approved**:
 - **Stop Execution**: Cannot proceed without approved requirements
 - **User Message**: "Requirements not yet approved. Approval required before design generation."
-- **Suggested Action**: "Run `/kiroto-spec-design {feature} -y` to auto-approve requirements and proceed"
+- **Action**: Ask the user whether they approve `requirements.md` as it stands. If they do, set `approvals.requirements.approved: true` in spec.json and continue
 
 **Missing Requirements**:
 - **Stop Execution**: Requirements document must exist
 - **User Message**: "No requirements.md found at `docs/specs/{feature}/requirements.md`"
-- **Suggested Action**: "Run `/kiroto-spec-requirements {feature}` to generate requirements first"
+- **Action**: Offer to generate requirements first, and invoke `kiroto-spec-requirements {feature}` when the user agrees
 
 **Template Missing**:
 - **User Message**: "Template file missing at `${CLAUDE_PLUGIN_ROOT}/templates/specs/design.md`"
@@ -189,15 +189,16 @@ Provide brief summary in the language specified in spec.json:
 **Spec Gap Found During Design Review**:
 - **Stop Execution**: Do not write a patched-over `design.md`
 - **User Message**: "Design review found a real spec gap or ambiguity that must be resolved before design can be finalized."
-- **Suggested Action**: Clarify or fix `requirements.md`, then re-run `/kiroto-spec-design {feature}`
+- **Action**: Resolve the gap with the user, fix `requirements.md`, get the change approved, then generate the design again
 
 ### Next Phase: Task Generation
 
-**If Design Approved**:
-- **Optional**: Run `/kiroto-validate-design {feature}` for interactive quality review
-- Run `/kiroto-spec-tasks {feature}` to generate implementation tasks
-- Or `/kiroto-spec-tasks {feature} -y` to auto-approve and proceed directly
+Ask the user once whether they approve `design.md`. Offer a design review in the same question when the design is complex or risky. Then act on the answer yourself instead of asking them to type a command:
 
-**If Modifications Needed**:
-- Provide feedback and re-run `/kiroto-spec-design {feature}`
-- Existing design used as reference (merge mode)
+- **Approved**: Set `approvals.design.approved: true` in spec.json, then invoke `kiroto-spec-tasks {feature}` through the Skill tool. Do not add `-y`; it would approve the task list as well
+- **Design review first**: Invoke `kiroto-validate-design {feature}`
+- **Changes requested**: Revise the design with the existing `design.md` as reference (merge mode), run the review gate again, and ask again
+
+Approval comes only from the user's answer. Never set `approved: true` on your own judgment.
+
+When `kiroto-spec-quick` or `kiroto-spec-batch` drives the phases, skip this section; that skill sets the order and the approvals.
