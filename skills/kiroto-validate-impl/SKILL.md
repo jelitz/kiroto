@@ -18,7 +18,7 @@ Boundary terminology continuity:
 
 ## Core Mission
 - **Success Criteria**:
-  - All executable tasks marked `[x]` in tasks.md (a major task counts as done when all of its sub-tasks are)
+  - All executable tasks marked `[x]` in tasks.md (a major task counts as done when all of its sub-tasks are). Sub-tasks marked `- [ ]*` are deferred tests: they do not count as unfinished, but the report lists them
   - Every requirement is met by the current code, whatever the checkboxes say
   - The new behavior was exercised, not only compiled and unit-tested
   - Full test suite passes (not just per-task tests)
@@ -54,7 +54,7 @@ This skill's main questions are: does the current code meet the whole approved s
 ### Step 2: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below for each detected feature.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - Read `docs/specs/<feature>/spec.json` for metadata
 - Read `docs/specs/<feature>/requirements.md` for requirements
 - Read `docs/specs/<feature>/design.md` for design structure
@@ -101,8 +101,12 @@ These checks apply at the feature level. Use command output as the primary signa
 - If matches found that were introduced by this feature → flag as Warning
 
 **C. Residual Hardcoded Secrets**
-- Run: `grep -rn "password\s*=\|api_key\s*=\|secret\s*=\|token\s*=" <files-in-feature-boundary>` (case-insensitive)
-- If matches found that aren't environment variable references → flag as Critical
+- Find secret-like names that are given a quoted value with `=` or `:`. This command masks the values, so they do not end up in the transcript:
+  ```bash
+  grep -rnioE "(password|passwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)[a-z0-9_-]*['\"]?[[:space:]]*(:[^=,;:'\"]*)?(:=|=>|[:=])[[:space:]]*['\"][^'\"]+['\"]" <files-in-feature-boundary> | sed -E "s/([:=]>?[[:space:]]*['\"])[^'\"]+/\1***/"
+  ```
+- Judge each match by its name and the code around it. A real credential → flag as Critical and return `NO-GO`. A placeholder, a test fixture, a label or message, or the name of a secret or environment variable → not a finding
+- Report the file and line only. Never print or quote the value
 
 **D. Runtime Liveness (Smoke Boot)**
 - Run the discovered canonical smoke command that proves the built artifact actually starts and reaches its first usable state.
@@ -153,6 +157,7 @@ These checks apply at the feature level. Use command output as the primary signa
 - Checked boxes are claims, not evidence. For every acceptance criterion in `requirements.md` and every decision in `design.md`, find the code and the check that satisfy it.
 - Classify each gap: `missing` (no code), `partial` (does not fully satisfy it), `contradicts` (conflicts with the spec), `unrequested` (not in the spec).
 - Report only gaps that affect correctness or the approved spec. Skip style.
+- A check that the plan deferred with `- [ ]*` is not a gap. List it under `DEFERRED_TESTS`.
 
 ### Step 3.5: Append Remaining Work
 
@@ -184,7 +189,7 @@ Provide summary in the language specified in spec.json:
 - MECHANICAL_RESULTS:
   - Tests: PASS | FAIL (command and exit code)
   - TBD/TODO grep: CLEAN | <count> matches
-  - Secrets grep: CLEAN | <count> matches
+  - Hardcoded secrets: CLEAN | <file:line of each real value, never the value itself>
   - Smoke boot: PASS | FAIL | MANUAL_REQUIRED
   - Behavior check: PASS | FAIL | MANUAL_REQUIRED (method and evidence)
 - INTEGRATION:
@@ -202,6 +207,7 @@ Provide summary in the language specified in spec.json:
 - OWNERSHIP: LOCAL | UPSTREAM | UNCLEAR
 - UPSTREAM_SPEC: <feature-name | N/A>
 - BLOCKED_TASKS: <list and impact assessment>
+- DEFERRED_TESTS: <numbers of the `- [ ]*` sub-tasks that were not run | NONE>
 - REMEDIATION: <if NO-GO: specific, actionable steps to fix each issue>
 ```
 

@@ -12,7 +12,7 @@ metadata:
 ## Core Mission
 - **Success Criteria**:
   - All requirements mapped to specific tasks
-  - Tasks properly sized (1-3 hours each)
+  - Each sub-task is the smallest unit that can be tested on its own and approved or rejected on its own
   - Clear task progression with proper hierarchy
   - Natural language descriptions focused on capabilities
   - A lightweight task-plan sanity review confirms the task graph is executable before `tasks.md` is written
@@ -22,7 +22,7 @@ metadata:
 ### Step 1: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - `docs/specs/{feature}/spec.json`, `requirements.md`, `design.md`
 - `docs/specs/{feature}/tasks.md` (if exists, for merge mode)
 - Core steering context: `product.md`, `tech.md`, `structure.md`
@@ -71,7 +71,7 @@ After all parallel research completes, synthesize findings before generating tas
   - Every requirement ID appears in at least one task
   - Every design component, contract, integration point, runtime prerequisite, and validation concern is represented
 - Review executability:
-  - Each sub-task is an executable 1-3 hour work unit
+  - Each sub-task is executable as written and sized so that a reviewer could reject it without rejecting its neighbor
   - Each sub-task has a verifiable deliverable
   - Each executable sub-task includes an observable completion bullet
   - No implicit prerequisites remain hidden
@@ -122,7 +122,7 @@ Proceed only when the Task Plan Review Gate is satisfied and the latest task-gra
   - Display task summary (task count, major groups, parallel markers)
   - Say that the tasks were generated and auto-approved, then hand over to implementation (see Next Phase)
 - Otherwise (interactive):
-  - Display a summary of the generated tasks (task count, slices, parallel markers, and the length of the longest dependency chain)
+  - Display a summary of the generated tasks (task count, slices, parallel markers, deferred tests, and the length of the longest dependency chain)
   - Ask the user whether they approve this task list
   - If the user approves:
     - Set `approvals.tasks.approved: true` in spec.json
@@ -147,7 +147,6 @@ Provide brief summary in the language specified in spec.json:
 2. **Task Summary**:
    - Total: X major tasks, Y sub-tasks
    - All Z requirements covered
-   - Average task size: 1-3 hours per sub-task
 3. **Quality Validation**:
    - All requirements mapped to tasks
    - Design coverage and runtime prerequisites reviewed
@@ -186,8 +185,10 @@ Provide brief summary in the language specified in spec.json:
 - **User Message**: "Template or rules files missing in `${CLAUDE_PLUGIN_ROOT}/`"
 - **Fallback**: Use inline basic structure with warning
 - **Suggested Action**: "Check repository setup or restore template files"
-- **Missing Numeric Requirement IDs**:
-  - **Stop Execution**: All requirements in requirements.md MUST have numeric IDs. If any requirement lacks a numeric ID, stop and request that requirements.md be fixed before generating tasks.
+
+**Missing Numeric Requirement IDs**:
+- All requirements in requirements.md MUST have numeric IDs. If any requirement lacks one, fix the numbering yourself and continue. Change nothing but the numbers: keep the wording, the order, the IDs that are already numeric, and the approvals. Give a heading without a number the next unused one, and update references to a renamed heading
+- Tell the user which headings you numbered
 
 ### Next Phase: Implementation
 

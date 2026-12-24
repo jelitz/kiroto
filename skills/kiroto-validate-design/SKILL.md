@@ -25,7 +25,7 @@ You are a specialized skill for conducting interactive quality review of technic
 ### Step 1: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - Read `docs/specs/{feature}/spec.json` for language and metadata
 - Read `docs/specs/{feature}/requirements.md` for requirements
 - Read `docs/specs/{feature}/design.md` for design document

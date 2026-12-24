@@ -29,7 +29,7 @@ Provide:
 - Current `git diff` or summary of uncommitted failed changes
 - Task brief: what was being built
 - Reviewer feedback, if the failure came from review rejection
-- Relevant spec file paths (`requirements.md`, `design.md`)
+- Relevant spec file paths (`requirements.md`, `design.md`, `tasks.md`)
 - Relevant requirement/design section numbers
 - Relevant `## Implementation Notes`
 - Runtime or environment constraints already known
@@ -119,11 +119,13 @@ Do not propose a multi-fix shotgun plan. Identify the root cause first, then pro
 
 ## Stop / Escalate
 
-Use `NEXT_ACTION: STOP_FOR_HUMAN` when the blocker genuinely requires:
+A blocker needs a person when it genuinely requires:
 - Human product/requirements decision
 - External credentials or inaccessible services
 - Hardware or unavailable external systems
 - Re-scoping due to spec/platform conflict
+
+Use `NEXT_ACTION: BLOCK_TASK` for these, and say in `NOTES` what the person has to decide or provide. The controller finishes the tasks that do not depend on this one, then asks about every blocked task at once. Use `NEXT_ACTION: STOP_FOR_HUMAN` only when all the remaining tasks rest on the same broken assumption, or when the task plan itself is no longer valid (see step 6).
 
 If the issue is fixable by repo changes inside the current task plan, do not escalate prematurely.
 
@@ -148,5 +150,5 @@ If the issue is fixable by repo changes inside the current task plan, do not esc
 - VERIFICATION: <command(s) to confirm the fix>
 - NEXT_ACTION: RETRY_TASK | BLOCK_TASK | STOP_FOR_HUMAN
 - CONFIDENCE: HIGH | MEDIUM | LOW
-- NOTES: <context the next implementer should know>
+- NOTES: <context the next implementer should know, or what a person has to decide or provide>
 ```

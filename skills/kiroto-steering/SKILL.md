@@ -61,7 +61,7 @@ After all parallel research completes, synthesize patterns for steering files.
    - Product: Purpose, value, core capabilities
    - Tech: Frameworks, decisions, conventions
    - Structure: Organization, naming, imports
-4. Generate steering files (follow templates)
+4. Generate the missing steering files (follow templates). If a core file already exists, update it as in step 4 of the Sync Flow
 5. Load principles from `rules/steering-principles.md` from this skill's directory
 6. Present summary for review
 
@@ -77,10 +77,12 @@ After all parallel research completes, synthesize patterns for steering files.
    - **Steering → Code**: Missing elements → Warning
    - **Code → Steering**: New patterns → Update candidate
    - **Custom files**: Check relevance
-4. Propose updates (additive, preserve user content)
+4. Update the files:
+   - **Add**: Write new facts directly, and leave the existing text as it is
+   - **Replace or delete**, even a single version number: Show each current sentence next to the proposed one, ask once about all of them together, and make only the changes the user approves
 5. Report: Updates, warnings, recommendations
 
-**Update Philosophy**: Add, don't replace. Preserve user sections.
+**Update Philosophy**: Add rather than replace. Preserve user sections.
 
 ---
 
@@ -101,7 +103,7 @@ Document patterns and principles, not exhaustive lists.
 
 ## Output Description
 
-Chat summary only (files updated directly).
+Chat summary of what changed. Files are created and added to directly; replacing or deleting existing text waits for the user's answer.
 
 ### Bootstrap:
 ```
@@ -120,8 +122,8 @@ Review and approve as Source of Truth.
 Steering Updated
 
 ## Changes:
-- tech.md: React 18 → 19
 - structure.md: Added API pattern
+- tech.md: React 18 → 19 (approved)
 
 ## Code Drift:
 - Components not following import conventions

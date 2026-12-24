@@ -18,4 +18,4 @@ Put every executable task in a sub-task, even when its major task has only one. 
 >
 > **Slices**: Give each Core major task one user-visible outcome that can be verified on its own. Core major tasks depend on Foundation, not on each other, unless `_Depends:_` says so.
 >
-> **Optional test coverage**: When a sub-task is deferrable test work tied to acceptance criteria, mark the checkbox as `- [ ]*` and explain the referenced requirements in the detail bullets.
+> **Optional test coverage**: When a sub-task is deferrable test work tied to acceptance criteria, mark the checkbox as `- [ ]*` and explain the referenced requirements in the detail bullets. Implementation skips it unless the user gives its number, and the final report lists it as a deferred test.

@@ -86,7 +86,7 @@ Group Core tasks so that each major task delivers one user-visible outcome that 
 
 **Guidelines**:
 - **Major tasks**: As many sub-tasks as logically needed (group by cohesion)
-- **Sub-tasks**: 1-3 hours each, with as many detail bullets as the work needs
+- **Sub-tasks**: The smallest unit that can be tested on its own and that a reviewer could approve or reject without its neighbor, with as many detail bullets as the work needs
 - Balance between too granular and too broad
 
 **Don't force arbitrary numbers** - let logical grouping determine structure.
@@ -95,7 +95,7 @@ Group Core tasks so that each major task delivers one user-visible outcome that 
 
 **End each task detail section with**:
 - `_Requirements: X.X, Y.Y_` listing **only numeric requirement IDs** (comma-separated). Never append descriptive text, parentheses, translations, or free-form labels.
-- For cross-cutting requirements, list every relevant requirement ID. All requirements MUST have numeric IDs in requirements.md. If an ID is missing, stop and correct requirements.md before generating tasks.
+- For cross-cutting requirements, list every relevant requirement ID. All requirements MUST have numeric IDs in requirements.md. If an ID is missing, add the number in requirements.md without changing anything else, and tell the user.
 - Reference components/interfaces from design.md when helpful (e.g., `_Contracts: AuthService API`)
 
 ### 7.5 Observable Completion
@@ -133,7 +133,7 @@ Before writing `tasks.md`, review the draft task plan and repair local issues un
 ### Executability Review
 
 - Every major task has at least one sub-task, and no work is described only on a major task.
-- Every sub-task must be executable as written, usually within 1-3 hours.
+- Every sub-task must be executable as written and sized as in Flexible Task Sizing.
 - Every sub-task must produce a verifiable deliverable (behavior, artifact, endpoint, UI state, config, migration, test, or integration result).
 - Every executable sub-task must include at least one detail bullet that states the observable completion condition.
 - Split tasks that combine multiple independently verifiable outcomes.
@@ -162,6 +162,7 @@ Before writing `tasks.md`, review the draft task plan and repair local issues un
 - When the design already guarantees functional coverage and rapid MVP delivery is prioritized, mark purely test-oriented follow-up work (e.g., baseline rendering/unit tests) as **optional** using the `- [ ]*` checkbox form.
 - Only apply the optional marker when the sub-task directly references acceptance criteria from requirements.md in its detail bullets.
 - Never mark implementation work or integration-critical verification as optional—reserve `*` for auxiliary/deferrable test coverage that can be revisited post-MVP.
+- `/kiroto-impl` skips a sub-task marked this way unless the user gives its number, so no other task may depend on it. It does not keep its major task or the feature from being complete; the final report lists it as a deferred test.
 
 ## Task Hierarchy Rules
 

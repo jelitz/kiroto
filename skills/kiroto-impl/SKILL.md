@@ -32,7 +32,7 @@ You operate in two modes:
 ### Step 1: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - `docs/specs/{feature}/spec.json` and `tasks.md` for approvals, task selection, and dependencies
 - Referenced sections of `requirements.md` and `design.md`, expanding to related contracts as needed for the selected task
 - Core steering context: `product.md`, `tech.md`, `structure.md`
@@ -46,7 +46,7 @@ Select skills for the current task even when steering/spec context is already av
 - `${CLAUDE_PLUGIN_ROOT}/rules/verification.md` — how to choose checks and tools for each change
 
 **Validate approvals**:
-- Verify tasks are approved in spec.json (stop if not, see Safety & Fallback)
+- Verify that requirements, design, and tasks are all approved in spec.json (stop if any of them is not, see Safety & Fallback)
 
 **Discover validation commands**:
 - Inspect repository-local sources of truth in this order: project scripts/manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, app manifests), task runners (`Makefile`, `justfile`), CI/workflow files, existing e2e/integration configs, then `README*`
@@ -72,7 +72,8 @@ Select skills for the current task even when steering/spec context is already av
 
 **Build task queue**:
 - Read tasks.md, identify actionable sub-tasks (X.Y numbering like 1.1, 2.3)
-- Major tasks (1., 2.) are grouping headers, not execution units. Mark a major task `[x]` when all of its sub-tasks are `[x]`
+- Sub-tasks marked `- [ ]*` are deferred tests. Run one only when the user gives its number; otherwise skip it and list it as a deferred test in the final report
+- Major tasks (1., 2.) are grouping headers, not execution units. Mark a major task `[x]` when all of its sub-tasks are `[x]`, not counting deferred tests
 - Skip tasks with `_Blocked:_` annotation
 - For each selected task, check `_Depends:_` annotations -- verify referenced tasks are `[x]`
 - If prerequisites incomplete, execute them first or warn the user
@@ -92,7 +93,7 @@ Select skills for the current task even when steering/spec context is already av
 
 **Delegation scope**: Pass the focused inputs below rather than the full parent conversation.
 
-**Merging lanes**: Merge a lane branch into the feature branch only after its review returns `APPROVED`, one lane at a time, and mark its tasks `[x]` on the feature branch after the merge. Run the full test suite after each merge; if it is slow, run the affected checks after each merge and the full suite after the last one. If a lane is blocked, keep the other lanes going and stop only the tasks that depend on it.
+**Merging lanes**: Merge a lane branch into the feature branch only after its review returns `APPROVED`, one lane at a time, and mark its tasks `[x]` on the feature branch after the merge. Run the full test suite after each merge; if it is slow, run the affected checks after each merge and the full suite after the last one. If a lane is blocked, keep the other lanes going and stop only the tasks that depend on it. If the checks fail after a merge, handle it as Test Failures (see Safety & Fallback) before you merge anything else.
 
 For each task:
 
@@ -146,8 +147,11 @@ For each task:
   - Parse reviewer verdict only from the exact `## Review Verdict` block and `- VERDICT:` field.
   - If `VERDICT` is missing, ambiguous, or replaced with prose, ask the same reviewer once, through SendMessage with its agent ID, for the exact structured verdict only; a newly dispatched agent would have to guess it. Do NOT mark the task complete, commit, or continue to the next task without a parseable `APPROVED | REJECTED` value.
   - **APPROVED** → mark task `[x]` in tasks.md and perform selective git commit. The review ran its checks on this diff, so apply `kiroto-verify-completion` first only if the code changed after the review
-  - **REJECTED (round 1-2)** → re-dispatch implementer with review feedback
-  - **REJECTED (round 3)** → dispatch debug subagent (see section below)
+  - **REJECTED** → run a fix round: an implementer fixes the findings, then the task is reviewed again. A task gets at most 5 fix rounds in total; a new finding, a new implementer, or a debug retry does not restart the count. Write the round number in every handoff (for example, `Fix round 2 of 5`) so that the count survives a context summary
+    - **Fix rounds 1-3** → continue the implementer that wrote the current code, through SendMessage with its agent ID, or fix the findings yourself if you implemented the lane. If that agent can no longer be reached, dispatch a fresh one as in rounds 4-5
+    - **Fix rounds 4-5** → dispatch a fresh implementer with the task context, the current `git diff`, and every finding so far
+    - **Still REJECTED after round 5** → dispatch debug subagent (see section below)
+    - A finding that the spec itself cannot be met is not worth a fix round; handle it as Spec Conflicts with Reality (see Safety & Fallback)
 
 **e) Commit** (parent-only, selective staging):
 - Only the controller edits tasks.md and commits. If a lane's worker must commit on its own lane branch, say so in its handoff; tasks.md still belongs to the controller
@@ -159,7 +163,7 @@ For each task:
 **f) Record learnings**:
 - If this task revealed cross-cutting insights, append a one-line note to the `## Implementation Notes` section at the bottom of tasks.md
 
-**g) Debug subagent** (triggered by BLOCKED, NEEDS_CONTEXT unresolved, or REJECTED after 2 remediation rounds):
+**g) Debug subagent** (triggered by BLOCKED, NEEDS_CONTEXT unresolved, or REJECTED after 5 fix rounds):
 
 - Read `templates/debugger-prompt.md` from this skill's directory
 - Resolve `../kiroto-debug/SKILL.md` relative to this skill's directory and pass its absolute path as `DEBUG_PROTOCOL_PATH`
@@ -170,16 +174,17 @@ For each task:
 **Handle debug report**:
 - Require a `## Debug Report` and parse its exact `- NEXT_ACTION:` field (`RETRY_TASK | BLOCK_TASK | STOP_FOR_HUMAN`). If the protocol or a valid report is missing, stop this feature and report the missing input; do not guess a next action or dispatch another implementer.
 - If `NEXT_ACTION: STOP_FOR_HUMAN` → append `_Blocked: <ROOT_CAUSE>_` to that task in tasks.md, stop the feature run, and report that human review is required before continuing
-- If `NEXT_ACTION: BLOCK_TASK` → append `_Blocked: <ROOT_CAUSE>_` to that task in tasks.md, skip to next task
+- If `NEXT_ACTION: BLOCK_TASK` → append `_Blocked: <ROOT_CAUSE>_` to that task in tasks.md, hold the tasks that depend on it, and go on with the others
 - If `NEXT_ACTION: RETRY_TASK` → preserve the current worktree; do NOT reset or discard unrelated changes. Spawn a **new** implementer subagent with the original task context (including selected skill guidance), the debug report's `FIX_PLAN`, `NOTES`, and the current `git diff`, and require it to repair the task with explicit edits only
   - If the new implementer succeeds (READY_FOR_REVIEW → reviewer APPROVED) → normal flow
-  - If the new implementer also fails → repeat debug cycle (max 2 debug rounds total). After 2 failed debug rounds → append `_Blocked: debug attempted twice, still failing — <ROOT_CAUSE>_` to that task in tasks.md, skip
+  - If its work is REJECTED and the task has fix rounds left → continue with the next fix round
+  - If it is BLOCKED again, or its work is REJECTED with no fix rounds left → repeat debug cycle (max 2 debug rounds total). After 2 failed debug rounds → append `_Blocked: debug attempted twice, still failing — <ROOT_CAUSE>_` to that task in tasks.md, skip
 - **Max 2 debug rounds per task**. Each round: fresh debug subagent → fresh implementer. If still failing after 2 rounds, the task is blocked.
 - Record debug findings in `## Implementation Notes` (this helps subsequent tasks avoid the same issue)
 
 **`(P)` markers**: `(P)` marks a task that the plan judged safe to run alongside its peers. Treat it as a strong hint and confirm file ownership before running tasks together. A task without `(P)` may also run in parallel if its dependencies are `[x]` and no running lane owns its files.
 
-**Completion check**: If all remaining tasks are BLOCKED, stop and report blocked tasks with reasons to the user.
+**Completion check**: When every remaining task is blocked or depends on a blocked one, stop and ask the user about all the blocked tasks at once. For each, give the reason, what they have to decide or provide, and the options you see. When an answer unblocks a task, remove its `_Blocked:_` note and continue. If the answer changes the spec, update the document and get the change approved first.
 
 #### Manual Mode (main context)
 
@@ -223,7 +228,7 @@ Before writing any code, read the relevant sections of requirements.md and desig
 - **Strict Handoff Parsing**: Never infer implementer `STATUS` or reviewer `VERDICT` from surrounding prose; only the exact structured fields count
 - **No Destructive Reset**: Never use `git checkout .`, `git reset --hard`, or similar destructive rollback inside the implementation loop
 - **Selective Staging**: Stage explicit file paths; do not use `git add -A` or `git add .`
-- **Bounded Review Rounds**: Max 2 implementer re-dispatch rounds per reviewer rejection, then debug
+- **Bounded Review Rounds**: Max 5 fix rounds per task, then debug; nothing restarts the count
 - **Bounded Debug**: Max 2 debug rounds per task (debug + re-implementation per round); if still failing → BLOCKED
 - **Bounded Remediation**: Cap final-validation remediation at 3 rounds
 - **One owner per file**: Never let two running lanes edit the same file or the same worktree
@@ -233,7 +238,7 @@ Before writing any code, read the relevant sections of requirements.md and desig
 **Autonomous mode**: For each task, report:
 1. Task ID, implementer status, reviewer verdict, and the checks that were run
 2. Files changed, commit hash
-3. After all tasks: final validation result (GO/NO-GO), the execution approach used, and anything left unverified
+3. After all tasks: final validation result (GO/NO-GO), the execution approach used, deferred tests, and anything left unverified
 
 **Manual mode**:
 1. Tasks executed: task numbers and test results
@@ -245,20 +250,23 @@ Before writing any code, read the relevant sections of requirements.md and desig
 
 ### Error Scenarios
 
-**Tasks Not Approved or Missing Spec Files**:
-- **Stop Execution**: All spec files must exist and tasks must be approved
-- **Action**: If only the tasks approval is missing, ask the user whether they approve `tasks.md`; once they do, record it in spec.json and continue. If a spec file is missing, offer to run the missing phase
+**Approval or Spec File Missing**:
+- **Stop Execution**: All spec files must exist, and requirements, design, and tasks must all be approved
+- **Approval missing**: Name the documents that are not approved and ask the user whether they approve them as they stand. If `phase` in spec.json is earlier than `tasks-generated`, an earlier document was revised after the later ones were written: say so in the question, and offer to generate the later ones again first. Once the user approves all of them, record it in spec.json, set `phase: "tasks-generated"`, and continue
+- **File missing**: Offer to run the missing phase
 
 **Test Failures**:
-- **Stop Implementation**: Fix failing tests before continuing
-- **Action**: Debug and fix, then re-run
+- **In a lane**: Stop that lane and the tasks that depend on it until the failure is fixed there. The other lanes keep going
+- **On the feature branch after a merge**: Stop all merges and start no new lane until the failure is fixed and the checks pass again. Lanes that are already running may finish, but their merges wait
 
-**All Tasks Blocked**:
-- Stop and report all blocked tasks with reasons
+**All Remaining Tasks Blocked**:
+- Stop and ask about all of them at once (see Completion check)
 - Human review needed to resolve blockers
 
 **Spec Conflicts with Reality**:
 - If a requirement or design conflicts with reality (API doesn't exist, platform limitation), block the task with `_Blocked: <reason>_` -- do not silently work around it
+- Hold the tasks that depend on it, finish the others, and only then ask about it, together with any other blocked task (see Completion check)
+- If all the remaining tasks rest on the same broken assumption, stop and ask right away instead of building on it
 
 **Upstream Ownership Detected**:
 - If review, debug, or validation shows that the root cause belongs to an upstream, foundation, shared-platform, or dependency spec, do not patch around it inside the downstream feature

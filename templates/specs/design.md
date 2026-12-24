@@ -133,25 +133,23 @@ Skip this section entirely for simple CRUD changes.
 
 ## Requirements Traceability
 
-Use this section for complex or compliance-sensitive features where requirements span multiple domains. Straightforward 1:1 mappings can rely on the Components summary table.
+The Components summary table shows which component meets which requirement. Use this section only for requirements that one row there cannot show: those that span several components, need a compliance trail, or are met by something other than a component. Omit it when there are none.
 
-Map each requirement ID (e.g., `2.1`) to the design elements that realize it.
+Map each of those requirement IDs (e.g., `2.1`) to the design elements that realize it.
 
 | Requirement | Summary | Components | Interfaces | Flows |
 |-------------|---------|------------|------------|-------|
 | 1.1 | | | | |
 | 1.2 | | | | |
 
-> Omit this section only when a single component satisfies a single requirement without cross-cutting concerns.
-
 ## Components and Interfaces
 
 Provide a quick reference before diving into per-component details.
 
-- Summaries can be a table or compact list. Example table:
+- Summaries can be a table or compact list. List every requirement ID a component meets, down to the criterion (`1.1`, not `1`). Example table:
   | Component | Domain/Layer | Intent | Req Coverage | Key Dependencies (P0/P1) | Contracts |
   |-----------|--------------|--------|--------------|--------------------------|-----------|
-  | ExampleComponent | UI | Displays XYZ | 1, 2 | GameProvider (P0), MapPanel (P1) | Service, State |
+  | ExampleComponent | UI | Displays XYZ | 1.1, 1.2 | GameProvider (P0), MapPanel (P1) | Service, State |
 - Only components introducing new boundaries (e.g., logic hooks, external integrations, persistence) require full detail blocks. Simple presentation components can rely on the summary row plus a short Implementation Note.
 
 Group detailed blocks by domain or architectural layer. For each detailed component, list requirement IDs as `2.1, 2.3` (omit “Requirement”). When multiple UI components share the same contract, reference a base interface/props definition instead of duplicating code blocks.

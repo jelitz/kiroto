@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-quick
-description: Run all four kiroto spec phases (init, requirements, design, tasks) in one pass for a small feature, interactively or with --auto. Use only when the user asks to do the spec phases in one pass, because it records the documents as approved without the approval question that each phase normally asks.
+description: Run all four kiroto spec phases (init, requirements, design, tasks) in one pass for a small feature. It asks for approval after each document, or records all of them as approved without asking when --auto is given. Use only when the user asks to do the spec phases in one pass, and pass --auto only when they chose to skip the approvals.
 allowed-tools: Read, Skill, Bash, Write, Glob, Agent
 argument-hint: <project-description> [--auto]
 ---
@@ -16,10 +16,19 @@ If `$ARGUMENTS` contains `--auto`, run in automatic mode:
 - Phases 2-4 end with a "Next Phase" section that asks for approval, written for standalone use; skip it and continue to the next phase
 - Stop after Phase 4, or when a phase fails
 
+## Interactive Mode
+
+Without `--auto`, the user approves each document before the next phase uses it. After Phases 2 and 3, summarize the document, ask whether they approve it, and act on the answer:
+- **Approved**: Set that document's `approved` to `true` in spec.json and continue
+- **Changes requested**: Revise the document, run its review gate again, and ask again
+- **Neither**: Stop, keep `approved: false`, and show the current state
+
+In Phase 4, `kiroto-spec-tasks` itself asks for approval of `tasks.md`. Approval comes only from the user's answer; never set `approved: true` on your own judgment.
+
 ---
 
 ## Core Task
-Execute 4 spec phases sequentially. In automatic mode, execute all phases without stopping. In interactive mode, prompt user for approval between phases.
+Execute 4 spec phases sequentially. In automatic mode, execute all phases without stopping. In interactive mode, get the user's approval of each document before the next phase.
 
 Phase 4 ends with the task-graph sanity review in `kiroto-spec-tasks`, which reads requirements, design, and the task plan together. Report its verdict instead of running another review over the same files.
 
@@ -29,7 +38,7 @@ Phase 4 ends with the task-graph sanity review in `kiroto-spec-tasks`, which rea
 
 Parse `$ARGUMENTS`:
 - If contains `--auto`: **Automatic Mode** (execute all 4 phases)
-- Otherwise: **Interactive Mode** (prompt at each phase)
+- Otherwise: **Interactive Mode** (ask for approval of each document)
 - Extract description (remove `--auto` flag if present)
 
 Example:
@@ -91,11 +100,7 @@ Execute these 4 phases in order:
 
 6. **Output Progress**: "Phase 1/4 complete: Spec initialized at docs/specs/{feature-name}/"
 
-**Automatic Mode**: Continue to Phase 2.
-
-**Interactive Mode**: Prompt "Continue to requirements generation? (yes/no)"
-- If "no": Stop, show current state
-- If "yes": Continue to Phase 2
+Continue to Phase 2 in both modes; nothing created here needs approval.
 
 ---
 
@@ -109,15 +114,13 @@ Wait for completion. Skip its "Next Phase" section (it is for standalone usage).
 
 **Automatic Mode**: Continue to Phase 3.
 
-**Interactive Mode**: Prompt "Continue to design generation? (yes/no)"
-- If "no": Stop, show current state
-- If "yes": Continue to Phase 3
+**Interactive Mode**: Ask for approval of `requirements.md` as described above, then continue to Phase 3.
 
 ---
 
 #### Phase 3: Generate Design
 
-Invoke `/kiroto-spec-design {feature-name} -y` via the Skill tool. The `-y` flag auto-approves requirements.
+Invoke `/kiroto-spec-design {feature-name}` via the Skill tool. In automatic mode, add `-y`, which records the requirements as approved.
 
 Wait for completion. Skip its "Next Phase" section.
 
@@ -125,17 +128,13 @@ Wait for completion. Skip its "Next Phase" section.
 
 **Automatic Mode**: Continue to Phase 4.
 
-**Interactive Mode**: Prompt "Continue to tasks generation? (yes/no)"
-- If "no": Stop, show current state
-- If "yes": Continue to Phase 4
+**Interactive Mode**: Ask for approval of `design.md` as described above, then continue to Phase 4.
 
 ---
 
 #### Phase 4: Generate Tasks
 
-Invoke `/kiroto-spec-tasks {feature-name} -y` via the Skill tool.
-
-Note: `-y` flag auto-approves requirements, design, and tasks.
+Invoke `/kiroto-spec-tasks {feature-name}` via the Skill tool. In automatic mode, add `-y`, which records requirements, design, and tasks as approved. Without it, the skill summarizes the task list and asks the user to approve it.
 
 Wait for completion. Skip its "Next Phase" section.
 
@@ -164,7 +163,7 @@ Output final completion summary (see Output Description section) and exit.
 ```
 Quick Spec Generation (Interactive Mode)
 
-You will be prompted at each phase.
+You will be asked to approve each document before the next phase.
 Note: Skips gap analysis and design validation.
 ```
 
@@ -178,7 +177,7 @@ Note: Skips optional validations (gap analysis, design review) and user approval
 
 ### Intermediate Output
 
-After each phase, show brief progress:
+After each phase, show brief progress. In interactive mode, say that you are continuing only after the approval:
 ```
 Spec initialized at docs/specs/{feature}/
 Requirements generated → Continuing to design...
@@ -203,10 +202,12 @@ Skipped: /kiroto-validate-gap, /kiroto-validate-design
 Task-graph sanity review: PASS (independent | inline)
 
 Next Steps:
-1. Review generated specs (especially design.md)
+1. Review the generated specs (especially design.md). They were recorded as approved without asking you
 2. Optional: ask for a gap analysis or a design review
 3. Start implementation: `/kiroto-impl {feature}`
 ```
+
+In interactive mode, leave out step 1; the user has already approved each document.
 
 ## Safety & Fallback
 

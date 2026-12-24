@@ -22,7 +22,7 @@ metadata:
 ### Step 1: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - `docs/specs/{feature}/spec.json`, `requirements.md`, `design.md` (if exists)
 - `docs/specs/{feature}/research.md` (if exists, contains gap analysis from `/kiroto-validate-gap`)
 - Core steering context: `product.md`, `tech.md`, `structure.md`
@@ -127,6 +127,7 @@ After all findings return, synthesize in main context before proceeding.
 
    - Set `phase: "design-generated"`
    - Set `approvals.design.generated: true, approved: false`
+   - Set `approvals.tasks.approved: false`. An existing task list was approved against the earlier design
    - Set `approvals.requirements.approved: true`
    - Update `updated_at` timestamp
 
@@ -180,7 +181,8 @@ Provide brief summary in the language specified in spec.json:
 - **Proceed**: Continue with generation but note limitation in output
 
 **Invalid Requirement IDs**:
-  - **Stop Execution**: If requirements.md is missing numeric IDs or uses non-numeric headings (for example, "Requirement A"), stop and instruct the user to fix requirements.md before continuing.
+- If requirements.md is missing numeric IDs or uses non-numeric headings (for example, "Requirement A"), fix the numbering yourself and continue. Change nothing but the numbers: keep the wording, the order, the IDs that are already numeric, and the approval. Give a heading without a number the next unused one, and update references to a renamed heading
+- Tell the user which headings you numbered
 
 **Spec Gap Found During Design Review**:
 - **Stop Execution**: Do not write a patched-over `design.md`

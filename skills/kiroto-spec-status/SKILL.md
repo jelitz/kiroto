@@ -28,7 +28,7 @@ argument-hint: <feature-name>
 **Parse each phase**:
 - **Requirements**: Count requirements and acceptance criteria
 - **Design**: Check for architecture, components, diagrams, and whether boundary sections are present
-- **Tasks**: Count completed vs total tasks (parse `- [x]` vs `- [ ]`)
+- **Tasks**: Count completed vs total tasks (parse `- [x]` vs `- [ ]`). Count sub-tasks marked `- [ ]*` separately, as deferred tests rather than remaining work
 - **Approvals**: Check approval status in spec.json
 - **Boundary context**:
   - From brief.md: note `Boundary Candidates`, `Upstream / Downstream`, and `Existing Spec Touchpoints` if present
@@ -43,7 +43,7 @@ argument-hint: <feature-name>
 Create report in the language specified in spec.json covering:
 1. **Current Phase & Progress**: Where the spec is in the workflow
 2. **Completion Status**: Percentage complete for each phase
-3. **Task Breakdown**: If tasks exist, show completed/remaining counts
+3. **Task Breakdown**: If tasks exist, show completed/remaining counts, and deferred tests if there are any
 4. **Boundary Context**: Upstream/downstream, out-of-boundary, and allowed dependency notes when available
 5. **Revalidation Watchlist**: Downstream or adjacent work likely affected by changes to this spec
 6. **Next Actions**: What needs to be done next. Offer to run the next spec phase yourself; for implementation, give `/kiroto-impl {feature}`, which only the user can start

@@ -25,7 +25,7 @@ You are a specialized skill for analyzing the implementation gap between require
 ### Step 1: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - Read `docs/specs/{feature}/spec.json` for language and metadata
 - Read `docs/specs/{feature}/requirements.md` for requirements
 - Core steering context: `product.md`, `tech.md`, `structure.md`
@@ -41,7 +41,7 @@ Select skills for the current task even when steering/spec context is already av
 
 The following research areas are independent and can be executed in parallel:
 1. **Codebase analysis**: Existing implementations, architecture patterns, integration points, extension possibilities (using Grep/Glob/Read)
-2. **External dependency research**: Dependency compatibility, version constraints, known integration challenges (using WebSearch/WebFetch when needed)
+2. **External dependency check**: Only the facts that decide which approaches are possible, such as version compatibility and whether a needed capability is supported (using WebSearch/WebFetch). Mark everything else "Research Needed" for the design phase
 3. **Context loading**: Requirements, core steering, task-relevant extra steering, relevant local agent skills/playbooks, and gap-analysis rules
 
 After all parallel research completes, synthesize findings for gap analysis.

@@ -67,7 +67,7 @@
 
 ### Requirement IDs
 - Reference requirements as `2.1, 2.3` without prefixes (no “Requirement 2.1”).
-- All requirements MUST have numeric IDs. If a requirement lacks a numeric ID, stop and fix `requirements.md` before continuing.
+- All requirements MUST have numeric IDs. If a requirement lacks one, add the number in `requirements.md` without changing anything else, and tell the user.
 - Use `N.M`-style numeric IDs where `N` is the top-level requirement number from requirements.md (for example, Requirement 1 → 1.1, 1.2; Requirement 2 → 2.1, 2.2).
 - Every component, task, and traceability row must reference the same canonical numeric ID.
 
@@ -84,9 +84,8 @@
 - Always use pure Mermaid. If no complex flow exists, omit the entire section.
 
 ### Requirements Traceability
-- Use the standard table (`Requirement | Summary | Components | Interfaces | Flows`) to prove coverage.
-- Collapse to bullet form only when a single requirement maps 1:1 to a component.
-- Prefer the component summary table for simple mappings; reserve the full traceability table for complex or compliance-sensitive requirements.
+- Prove coverage in the component summary table: list every requirement ID a component meets, down to the criterion (`1.1`, not `1`).
+- Use the traceability table (`Requirement | Summary | Components | Interfaces | Flows`) only for requirements that one row there cannot show: those that span several components, need a compliance trail, or are met by something other than a component. Omit the section when there are none.
 - Re-run this mapping whenever requirements or components change to avoid drift.
 
 ### Components & Interfaces Authoring
@@ -165,5 +164,5 @@ graph TB
 - Explicit error handling
 - Comprehensive test strategy
 - Security considered
-- Performance targets defined
+- Performance targets defined (if performance or load is a concern)
 - Migration path clear (if applicable)

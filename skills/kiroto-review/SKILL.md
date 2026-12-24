@@ -112,6 +112,7 @@ Run these checks and use the result as primary signal.
 ### 9. Requirements Alignment
 - Read the referenced sections in `requirements.md`.
 - Confirm each requirement is satisfied by concrete observable behavior.
+- Judge each gap in the spec that the implementer settled itself (listed in `CONCERNS`). Reject a choice that changes behavior, interface, data, or scope; that needed a question.
 - Use original section numbers only.
 
 ### 10. Design Alignment

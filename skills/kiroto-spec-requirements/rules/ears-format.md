@@ -5,7 +5,7 @@ EARS (Easy Approach to Requirements Syntax) is the standard format for acceptanc
 
 EARS patterns describe the logical structure of a requirement (condition + subject + response) and are not tied to any particular natural language.  
 All acceptance criteria should be written in the target language configured for the specification (for example, `spec.json.language` / `{{LANG_CODE}}`).  
-Keep EARS trigger keywords and fixed phrases in English (`When`, `If`, `While`, `Where`, `The system shall`, `The [system] shall`) and localize only the variable parts (`[event]`, `[precondition]`, `[trigger]`, `[feature is included]`, `[response/action]`) into the target language. Do not interleave target-language text inside the trigger or fixed English phrases themselves.
+Keep EARS trigger keywords and fixed phrases in English (`When`, `If`, `While`, `Where`, `the system shall`, `the [system] shall`) and localize only the variable parts (`[event]`, `[precondition]`, `[trigger]`, `[feature is included]`, `[response/action]`) into the target language. Do not interleave target-language text inside the trigger or fixed English phrases themselves.
 
 ## Primary EARS Patterns
 
@@ -29,10 +29,9 @@ Keep EARS trigger keywords and fixed phrases in English (`When`, `If`, `While`, 
 - **Use Case**: Requirements for optional or conditional features
 - **Example**: Where the car has a sunroof, the car shall have a sunroof control panel
 
-### 5. Ubiquitous Requirements
-- **Pattern**: The [system] shall [response/action]
-- **Use Case**: Always-active requirements and fundamental system properties
-- **Example**: The mobile phone shall have a mass of less than 100 grams
+### Rules That Always Hold
+Every criterion names its condition, so do not write a bare "The [system] shall ...". For a rule that must always hold, use the event that could break it as the condition, and write one criterion per event when there are several.
+- **Example**: When an order is saved, the Checkout Service shall not store the card number
 
 ## Combined Patterns
 - While [precondition], when [event], the [system] shall [response/action]

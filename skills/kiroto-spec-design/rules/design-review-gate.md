@@ -4,7 +4,7 @@ Before writing `design.md`, review the draft design and repair local issues unti
 
 ## Requirements Coverage Review
 
-- Every numeric requirement ID from `requirements.md` must appear in the design traceability mapping and be backed by one or more concrete components, contracts, flows, data models, or operational decisions.
+- Every numeric requirement ID from `requirements.md` must appear in the component summary table or the traceability table and be backed by one or more concrete components, contracts, flows, data models, or operational decisions.
 - Every requirement that introduces an external dependency, integration point, runtime prerequisite, migration concern, observability need, security constraint, or performance target must be reflected explicitly in `design.md`.
 - If coverage is missing because the design draft is incomplete, repair the draft and review again.
 - If coverage cannot be completed cleanly because requirements are ambiguous, contradictory, or underspecified, stop and return to the requirements phase instead of inventing design detail.

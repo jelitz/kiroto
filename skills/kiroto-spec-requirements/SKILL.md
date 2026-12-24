@@ -21,7 +21,7 @@ metadata:
 ### Step 1: Gather Context
 
 Reuse steering/spec context already available from conversation; load missing context below.
-Select skills for the current task even when steering/spec context is already available:
+Always do the skill selection item in this list, even when the rest of the context is already available:
 - Read `docs/specs/{feature}/spec.json` for language and metadata
 - Read `docs/specs/{feature}/brief.md` if it exists (discovery context: problem, approach, scope decisions, boundary candidates)
 - Read `docs/specs/{feature}/requirements.md` for the project description, or for the current requirements when this is an update
@@ -71,6 +71,7 @@ After all research completes, synthesize findings in main context before generat
 - Write `docs/specs/{feature}/requirements.md` only after the requirements review gate passes
 - Set `phase: "requirements-generated"`
 - Set `approvals.requirements.generated: true, approved: false`
+- Set `approvals.design.approved` and `approvals.tasks.approved` to `false`. An approval covers only what the user saw, and they approved those documents against the earlier requirements
 - Update `updated_at` timestamp
 
 ## Important Constraints

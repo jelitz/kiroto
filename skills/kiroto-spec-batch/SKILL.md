@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Agent
 
 ## Core Mission
 - **Success Criteria**:
-  - All features have complete spec files (spec.json, requirements.md, design.md, tasks.md)
+  - All features have complete spec files (spec.json, requirements.md, design.md, tasks.md), or are reported as failed or skipped with the reason
   - Dependency ordering respected (upstream specs complete before downstream)
   - Independent features processed in parallel via subagent dispatch
   - Cross-spec consistency verified (data models, interfaces, naming)
@@ -75,9 +75,9 @@ Bind the feature argument in each phase to "{feature-name}" (the `{feature}` ref
 
 **After all subagents in the wave complete**:
 1. Verify each feature has: spec.json, requirements.md, design.md, tasks.md
-2. If any feature failed, report the error and continue with features that succeeded
-3. Display wave completion: "Wave N complete: [features]. Files verified."
-4. Proceed to next wave
+2. If any feature failed, report the error and skip every feature that depends on it, directly or through another skipped feature
+3. Display wave completion: "Wave N complete: [features]. Files verified." Name any failed and skipped features with the reason
+4. Proceed to the next wave with the features that are not skipped
 
 ### Step 4: Cross-Spec Review
 
@@ -128,9 +128,9 @@ Output format:
 
 ### Step 5: Finalize
 
-1. Glob `docs/specs/*/tasks.md` to verify all specs exist
+1. Glob `docs/specs/*/tasks.md` to verify that every spec exists, apart from the failed and skipped ones
 2. For each completed spec, read spec.json to confirm phase and approvals
-3. Update roadmap.md: mark completed specs as `[x]`
+3. Update roadmap.md: mark completed specs as `[x]`, and leave failed and skipped ones as `[ ]`
 4. If roadmap.md includes `Existing Spec Updates` or `Direct Implementation Candidates`, leave them untouched and mention them as remaining follow-up items unless already explicitly completed elsewhere
 
 Display final summary:
@@ -140,6 +140,8 @@ Spec Batch Complete:
   ✓ block-editor: ...
   ✓ page-management: ...
   ...
+  ✗ <feature>: failed (<reason>)
+  - <feature>: skipped (depends on <failed feature>)
   Total: N specs created, M tasks generated
   Cross-spec review: PASSED / N issues found (M fixed)
   Existing spec updates pending: <count or none>
@@ -150,7 +152,7 @@ Next: Review generated specs, then start implementation with /kiroto-impl <featu
 
 ## Critical Constraints
 - **Controller stays lightweight**: Only read roadmap.md and brief.md existence checks in main context. All spec generation happens in subagents.
-- **Wave ordering is strict**: Never start a wave until all features in previous waves are complete.
+- **Wave ordering is strict**: Never start a wave until every feature in the previous waves has completed, failed, or been skipped, and never start a feature while one it depends on has no complete spec.
 - **Parallel within waves**: Dispatch every feature in a wave at the same time, in one message with one Agent call per feature; features in the same wave do not depend on each other.
 - **No partial waves**: If a feature in a wave fails, still complete the other features in that wave before reporting.
 - **Skip completed specs**: Features with `[x]` in roadmap.md or existing tasks.md are skipped.
@@ -159,10 +161,10 @@ Next: Review generated specs, then start implementation with /kiroto-impl <featu
 ## Safety & Fallback
 
 **Subagent failure**:
-- Log the error, skip the failed feature
-- Continue with remaining features in the wave
-- Report failed features in the summary
-- Offer to retry the failed features with `kiroto-spec-quick <feature> --auto`, and run it when the user agrees
+- Log the error, and skip the features that depend on the failed one
+- Continue with every other feature, in this wave and the later ones
+- Report failed and skipped features in the summary
+- Offer to run this batch again for the failed and skipped features, and do it when the user agrees. It reuses an existing `spec.json` and leaves completed specs alone
 
 **Circular dependencies**:
 - If dependency graph has cycles, report the cycle and stop

@@ -111,16 +111,16 @@ Analyze the gap between requirements and existing codebase to inform implementat
 - ❌ Potential for inconsistency if not well-coordinated
 ### 4. Out-of-Scope for Gap Analysis
 
-- Defer deep research activities to the design phase.
-- Record unknowns as concise "Research Needed" items only.
+- Look up only the external facts that would rule an approach in or out, such as version compatibility or whether a needed capability is supported.
+- Defer all other research to the design phase, and record it as concise "Research Needed" items only.
 
 ### 5. Implementation Complexity & Risk
 
-  - Effort:
-    - S (1–3 days): existing patterns, minimal deps, straightforward integration
-    - M (3–7 days): some new patterns/integrations, moderate complexity
-    - L (1–2 weeks): significant functionality, multiple integrations or workflows
-    - XL (2+ weeks): architectural changes, unfamiliar tech, broad impact
+  - Effort (relative size, not a time estimate):
+    - S: existing patterns, minimal deps, straightforward integration
+    - M: some new patterns/integrations, moderate complexity
+    - L: significant functionality, multiple integrations or workflows
+    - XL: architectural changes, unfamiliar tech, broad impact
   - Risk:
     - High: unknown tech, complex integrations, architectural shifts, unclear perf/security path
     - Medium: new patterns with guidance, manageable integrations, known perf solutions
