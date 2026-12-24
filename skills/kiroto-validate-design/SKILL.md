@@ -1,6 +1,6 @@
 ---
 name: kiroto-validate-design
-description: Interactive technical design quality review and validation. Use when reviewing design before implementation.
+description: Review the design.md of a kiroto spec interactively and decide GO/NO-GO. Use when the technical design of a spec should be checked before its tasks are generated or implemented.
 allowed-tools: Read, Edit, Grep, Glob, Skill, AskUserQuestion
 argument-hint: <feature-name>
 metadata:

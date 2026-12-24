@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-batch
-description: Create complete specs (requirements, design, tasks) for all features in roadmap.md using parallel subagent dispatch by dependency wave.
+description: Create complete specs (requirements, design, tasks) for all features in docs/steering/roadmap.md using parallel subagent dispatch by dependency wave. Use only when the user chooses to create all roadmap specs at once, because it records every document as approved without asking in between.
 allowed-tools: Read, Glob, Grep, Agent
 ---
 
@@ -12,7 +12,7 @@ allowed-tools: Read, Glob, Grep, Agent
   - Dependency ordering respected (upstream specs complete before downstream)
   - Independent features processed in parallel via subagent dispatch
   - Cross-spec consistency verified (data models, interfaces, naming)
-  - Mixed roadmap context understood without breaking `## Specs (dependency order)` parsing
+  - Only `## Specs (dependency order)` drives the waves; other roadmap sections are read as context
   - Controller context stays lightweight (subagents do the heavy work)
 
 ## Execution Steps
@@ -60,7 +60,7 @@ For each wave, dispatch all features in the wave as **parallel subagents** via t
 
 ```
 Create a complete specification for feature "{feature-name}".
-Bind the feature argument in each phase to "{feature-name}" (including `$1` or `{feature}` references). This batch uses the existing fast-track mode: supply `-y` to design and tasks before entering their approval checks. Skip the "Next Phase" section at the end of each skill; this prompt sets the order. Required phase review gates still apply.
+Bind the feature argument in each phase to "{feature-name}" (the `{feature}` references). This batch uses the existing fast-track mode: supply `-y` to design and tasks before entering their approval checks. Skip the "Next Phase" section at the end of each skill; this prompt sets the order. Required phase review gates still apply.
 
 1. Read the brief at docs/specs/{feature-name}/brief.md for feature context
 2. Read the roadmap at docs/steering/roadmap.md for project context
@@ -154,7 +154,7 @@ Next: Review generated specs, then start implementation with /kiroto-impl <featu
 - **Parallel within waves**: Dispatch every feature in a wave at the same time, in one message with one Agent call per feature; features in the same wave do not depend on each other.
 - **No partial waves**: If a feature in a wave fails, still complete the other features in that wave before reporting.
 - **Skip completed specs**: Features with `[x]` in roadmap.md or existing tasks.md are skipped.
-- **`## Specs (dependency order)` remains authoritative for batch execution**: Other roadmap sections are context, not wave inputs.
+- **`## Specs (dependency order)` is the only wave input**: Other roadmap sections are context.
 
 ## Safety & Fallback
 

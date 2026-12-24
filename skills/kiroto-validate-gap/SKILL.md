@@ -1,6 +1,6 @@
 ---
 name: kiroto-validate-gap
-description: Analyze implementation gap between requirements and existing codebase. Use when planning integration with existing systems.
+description: Analyze the gap between the requirements of a kiroto spec and the existing codebase. Use before designing a spec that changes or integrates with existing code.
 allowed-tools: Read, Write, Edit, Grep, Glob, Skill, WebSearch, WebFetch
 argument-hint: <feature-name>
 metadata:

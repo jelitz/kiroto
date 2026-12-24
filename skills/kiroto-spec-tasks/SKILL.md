@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-tasks
-description: Generate implementation tasks from requirements and design. Use when creating actionable task lists.
+description: Generate tasks.md for a kiroto spec from its requirements and design. Use when a spec has an approved design and its implementation task list needs to be created or revised.
 allowed-tools: Read, Write, Edit, Glob, Grep, Agent
 argument-hint: <feature-name> [-y] [--sequential]
 metadata:
@@ -61,7 +61,7 @@ After all parallel research completes, synthesize findings before generating tas
 - Apply `(P)` markers to tasks that satisfy parallel criteria when `!sequential`
 - Explicitly note dependencies preventing `(P)` when tasks appear parallel but are not safe
 - If sequential mode is true, omit `(P)` entirely
-- If existing tasks.md found, merge with new content
+- If existing tasks.md found, merge with new content: keep completed tasks and existing task numbers, and give new tasks the next unused numbers
 
 ### Step 3: Review Task Plan
 
@@ -133,7 +133,7 @@ Proceed only when the Task Plan Review Gate is satisfied and the latest task-gra
 
 ## Critical Constraints
 - **Task Integration**: Every task must connect to the system (no orphaned work)
-- **Boundary annotations**: Required for `(P)` tasks, recommended for all (`_Boundary: ComponentName_`)
+- **Boundary annotations**: Required for every executable sub-task (`_Boundary: ComponentName_`)
 - **Explicit dependencies**: Cross-boundary non-obvious dependencies declared with `_Depends: X.X_`
 - **Executable deliverable granularity**: Each task must produce a verifiable deliverable (file, endpoint, UI component, config). Infrastructure tasks (project scaffolding, manifest, host integration, build config) must be explicit — never assume they exist
 - **Observable done state**: Each executable sub-task must include at least one detail bullet that makes the completed state visible without adding new bookkeeping fields

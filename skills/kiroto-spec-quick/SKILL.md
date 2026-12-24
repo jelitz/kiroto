@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-quick
-description: Quick spec generation with interactive or automatic mode
+description: Run all four kiroto spec phases (init, requirements, design, tasks) in one pass for a small feature, interactively or with --auto. Use only when the user asks to do the spec phases in one pass, because it records the documents as approved without the approval question that each phase normally asks.
 allowed-tools: Read, Skill, Bash, Write, Glob, Agent
 argument-hint: <project-description> [--auto]
 ---
@@ -14,15 +14,14 @@ If `$ARGUMENTS` contains `--auto`, run in automatic mode:
 - Run all 4 phases in a row without asking for approval between them
 - Display progress after each phase (e.g., "Phase 1/4 complete: spec initialized")
 - Phases 2-4 end with a "Next Phase" section that asks for approval, written for standalone use; skip it and continue to the next phase
-- After Phase 4, run the final sanity review before exiting
-- Stop when the sanity review completes or a phase fails
+- Stop after Phase 4, or when a phase fails
 
 ---
 
 ## Core Task
 Execute 4 spec phases sequentially. In automatic mode, execute all phases without stopping. In interactive mode, prompt user for approval between phases.
 
-Before claiming quick generation is complete, run one lightweight sanity review over the generated requirements, design, and tasks. If the host supports fresh subagents, use one. Otherwise run the sanity review inline.
+Phase 4 ends with the task-graph sanity review in `kiroto-spec-tasks`, which reads requirements, design, and the task plan together. Report its verdict instead of running another review over the same files.
 
 ## Execution Steps
 
@@ -142,20 +141,7 @@ Wait for completion. Skip its "Next Phase" section.
 
 **Output Progress**: "Phase 4/4 complete: Tasks generated"
 
-#### Final Sanity Review
-
-After Phase 4, run a lightweight sanity review before claiming completion.
-
-- Review `requirements.md`, `design.md`, and `tasks.md` directly from disk. If `brief.md` exists, use it only as supporting context.
-- Prefer a fresh review subagent when the host supports it. Pass only file paths and the review objective; the reviewer should read the generated files itself.
-- Review focus:
-  - Do requirements, design, and tasks tell a coherent story?
-  - Are there obvious contradictions, missing prerequisites, or missing task coverage for required design work?
-  - Are `_Depends:_`, `_Boundary:_`, and `(P)` markers plausible for implementation?
-- If the review finds only task-plan-local issues, repair or update the generated `tasks.md` once, then re-run the sanity review.
-- If the review finds a real requirements/design gap or contradiction, stop and report follow-up instead of claiming the quick spec is implementation-ready.
-
-**All 4 phases plus sanity review complete.**
+**All 4 phases complete.**
 
 Output final completion summary (see Output Description section) and exit.
 
@@ -188,7 +174,6 @@ Quick Spec Generation (Automatic Mode)
 
 All phases execute automatically without prompts.
 Note: Skips optional validations (gap analysis, design review) and user approval prompts. Internal review gates still run.
-Final sanity review still runs.
 ```
 
 ### Intermediate Output
@@ -215,7 +200,7 @@ Generated Files:
 
 Skipped: /kiroto-validate-gap, /kiroto-validate-design
 
-Sanity review: PASSED | FOLLOW-UP REQUIRED
+Task-graph sanity review: PASS (independent | inline)
 
 Next Steps:
 1. Review generated specs (especially design.md)
@@ -242,7 +227,7 @@ Next Steps:
 - Show current state and completed phases
 - Offer to continue from `kiroto-spec-{next-phase} {feature}`, and invoke it when the user agrees
 
-**Sanity Review Failed**:
+**Task-Graph Sanity Review Failed** (Phase 4 stops without writing `tasks.md`):
 - Stop workflow
 - Report the exact contradiction, missing prerequisite, or task-plan issue
 - Offer a targeted follow-up with `kiroto-spec-design {feature}`, `kiroto-spec-tasks {feature}`, or direct edits depending on the finding, and run it when the user agrees

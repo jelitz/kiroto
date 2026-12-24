@@ -75,7 +75,7 @@ Group Core tasks so that each major task delivers one user-visible outcome that 
 - Helps validate parallel safety: tasks with non-overlapping boundaries are parallel candidates
 - Helps agents understand scope: what to touch and what not to touch
 
-**When to use**: Required for tasks marked `(P)` to validate parallel safety. Omit for sequential tasks where scope is obvious from the description.
+**When to use**: Every executable sub-task. `(P)` markers depend on it, and implementation and review use it to decide what a task may touch.
 
 **Boundary rule**:
 - Each executable task should stay within a single responsibility boundary
@@ -86,7 +86,7 @@ Group Core tasks so that each major task delivers one user-visible outcome that 
 
 **Guidelines**:
 - **Major tasks**: As many sub-tasks as logically needed (group by cohesion)
-- **Sub-tasks**: 1-3 hours each, 3-10 details per sub-task
+- **Sub-tasks**: 1-3 hours each, with as many detail bullets as the work needs
 - Balance between too granular and too broad
 
 **Don't force arbitrary numbers** - let logical grouping determine structure.
@@ -204,6 +204,7 @@ Before writing `tasks.md`, review the draft task plan and repair local issues un
   - Detail item 1
   - Detail item 2
   - Observable completion condition
+  - _Boundary: TestHarness_
   - _Requirements: X.X_
 
 - [ ] 2. Core feature A
@@ -223,6 +224,7 @@ Before writing `tasks.md`, review the draft task plan and repair local issues un
 - [ ] 3.1 Sub-task description
   - Detail items...
   - Observable completion condition
+  - _Boundary: AuthService, UserRepository_
   - _Depends: 2.1, 2.2_
   - _Requirements: W.W_
 ```

@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-design
-description: Generate comprehensive technical design translating requirements (WHAT) into architecture (HOW) with discovery process. Use when creating architecture from requirements.
+description: Generate design.md for a kiroto spec, translating its requirements (WHAT) into architecture (HOW) with a discovery process. Use when a spec has approved requirements and its design needs to be created or revised.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Agent, Skill
 argument-hint: <feature-name> [-y]
 metadata:
@@ -49,11 +49,7 @@ Select skills for the current task even when steering/spec context is already av
 
    **For Complex/New Features**:
    - Read and execute `rules/design-discovery-full.md` from this skill's directory
-   - Conduct thorough research using WebSearch/WebFetch:
-     - Latest architectural patterns and best practices
-     - External dependency verification (APIs, libraries, versions, compatibility)
-     - Official documentation, migration guides, known issues
-     - Performance benchmarks and security considerations
+   - Use WebSearch/WebFetch for what the design depends on and the codebase cannot answer: contracts, versions, limits, compatibility, known issues, and security requirements of external APIs and libraries
 
    **For Extensions**:
    - Read and execute `rules/design-discovery-light.md` from this skill's directory
@@ -69,7 +65,7 @@ The following research areas are independent and can be dispatched as **subagent
 
 **Typical research areas** (adjust as appropriate):
 - **Codebase analysis**: Existing architecture patterns, integration points, code conventions (using Grep/Glob)
-- **External research**: Dependencies, APIs, latest best practices (using WebSearch/WebFetch)
+- **External research** (when the design depends on external APIs or libraries): contracts, versions, limits, known issues (using WebSearch/WebFetch)
 - **Context loading** (usually main context): Steering files, design principles, discovery rules, templates
 
 For simple additions, skip subagent dispatch entirely and do a quick pattern check in main context.
@@ -151,7 +147,7 @@ Provide brief summary in the language specified in spec.json:
 
 1. **Status**: Confirm design document generated at `docs/specs/{feature}/design.md`
 2. **Discovery Type**: Which discovery process was executed (full/light/minimal)
-3. **Key Findings**: 2-3 critical insights from discovery that shaped the design
+3. **Key Findings**: The insights from discovery that shaped the design
 4. **Review Gate**: Confirm the design review gate passed
 5. **Next Action**: Ask for approval (see Next Phase)
 6. **Research Log**: Confirm `research.md` updated with latest decisions

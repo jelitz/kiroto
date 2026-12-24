@@ -65,7 +65,7 @@ For Path B, go straight to Step 8.
 - **Relevant specs**: If the request is adjacent to an existing spec, read that spec's requirements.md to understand boundaries and avoid overlap
 
 **Delegate to subagent via Agent tool** (keeps exploration out of main context):
-- **Codebase exploration**: Dispatch a subagent to explore the codebase and return a structured summary. Example prompt: "Explore this project's codebase. Summarize: (1) tech stack and frameworks, (2) directory structure and key modules, (3) patterns and conventions used, (4) areas relevant to [user's request]. Return a summary under 200 lines."
+- **Codebase exploration**: Dispatch a subagent to explore the codebase and return a structured summary. Example prompt: "Explore this project's codebase. Summarize: (1) tech stack and frameworks, (2) directory structure and key modules, (3) patterns and conventions used, (4) areas relevant to [user's request]. Return only what affects the scope and approach of this request."
 - The subagent uses Read/Glob/Grep to explore, then returns findings. Only the summary enters the main context.
 - For Path D/E, also ask the subagent to identify natural domain boundaries, existing module separation, and which areas look like existing-spec extensions vs new boundaries.
 - Skip subagent dispatch for small/obvious requests where the top-level directory listing from Step 1 is sufficient.
@@ -102,9 +102,9 @@ If technical research is needed (unfamiliar framework, library evaluation), disp
 
 Recommend one approach and explain why.
 
-**After the user selects an approach**, dispatch a subagent to verify viability before proceeding to Step 6. Example prompt: "Verify the viability of this technical approach: [chosen tech stack / key libraries]. Check: (1) Are these technologies still actively maintained? (2) Any license incompatibilities (e.g., GPL contamination)? (3) Do the components actually work together for [use case]? (4) Any known showstoppers (critical bugs, security vulnerabilities, platform limitations)? Return only issues found, or 'No issues found' if everything checks out."
+**When the selected approach uses technology that is new to the project**, check its viability before Step 6: (1) is it still actively maintained, (2) any license incompatibilities (e.g., GPL contamination), (3) do the components actually work together for this use case, (4) any known showstoppers (critical bugs, security vulnerabilities, platform limitations). Look up one or two candidates yourself; dispatch a subagent only when there are several to check independently, and have it return only the issues it found.
 
-If the viability check reveals issues, present them to the user and revisit the approach selection. If no issues, proceed to Step 6.
+If the check finds issues, present them to the user and revisit the approach selection. Otherwise proceed to Step 6.
 
 ### Step 6: Refine and Confirm
 
@@ -221,7 +221,7 @@ Use the same roadmap structure as Path D, plus these additional sections:
 ```
 
 Path E rules:
-- Keep `## Specs (dependency order)` reserved for **new specs only** so `/kiroto-spec-batch` can still parse it unchanged
+- Keep `## Specs (dependency order)` for **new specs only**; `/kiroto-spec-batch` creates a spec for every pending entry there
 - Record existing-spec extensions under `## Existing Spec Updates`
 - Record true no-spec work under `## Direct Implementation Candidates`
 - Create `brief.md` only for the **new specs** listed under `## Specs (dependency order)`
@@ -244,7 +244,7 @@ The user has already confirmed the direction, so run the next phase yourself thr
   - If there is exactly one new spec: run `kiroto-spec-init <new-feature-name>`
   - If there are multiple new specs: ask as in Path D
   - Also note which existing specs still need a requirements update
-- Re-entry: Run `kiroto-spec-init <next-feature-name>`, or ask as in Path D if multiple specs remain
+- Re-entry: Run `kiroto-spec-init <next-feature-name>`, or ask as in Path D if multiple specs remain. If the user chooses `kiroto-spec-batch`, first write `brief.md` for every pending spec that has none, because the batch stops when one is missing
 
 If the decomposition contains only existing-spec updates plus direct implementation candidates, do NOT use Path E. Prefer Path A when one existing spec is the clear home, or recommend the existing-spec update plus direct implementation work without creating roadmap entries.
 
@@ -256,6 +256,6 @@ If the decomposition contains only existing-spec updates plus direct implementat
 **Roadmap Already Exists (re-entry)**:
 - Read roadmap.md to restore project context before asking questions
 - Determine next spec based on completed specs' status
-- Write brief.md for the next spec only (just-in-time)
+- Write brief.md for the next spec only (just-in-time), unless the user chooses `kiroto-spec-batch`, which needs one for every pending spec
 - Update roadmap.md if scope/ordering changed based on implementation experience
 - Append new specs as a new phase if the request expands the project, don't overwrite existing content

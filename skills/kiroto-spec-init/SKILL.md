@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-init
-description: Initialize a new specification with detailed project description
+description: Create a new kiroto spec in docs/specs/ (spec.json and an initial requirements.md) from a project description. Use when discovery has settled on a new spec or the user asks to start one. If the scope is still open, use kiroto-discovery first.
 allowed-tools: Bash, Read, Write, Glob, Skill, AskUserQuestion
 argument-hint: <project-description>
 ---

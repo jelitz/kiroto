@@ -48,12 +48,10 @@ If any of these cannot be determined from the spec — the requirements are too 
 ### Step 4: Validate
 - Run the parent-provided validation commands needed to establish confidence for this task
 - Prefer the parent-discovered canonical commands; when they do not cover the task, add the check that fits it best and explain why
-- Re-read the referenced requirement and design sections and compare them against the changed code and tests
 - Confirm the verification method from the Task Brief passes
 - If a validation command fails because of a pre-existing unrelated issue, report that precisely instead of masking it
 
 ### Step 5: Self-Review
-- Review your own changes before reporting back
 - Verify each acceptance criterion from the Task Brief is satisfied by concrete behavior
 - Verify each design constraint is reflected in the implementation
 - Verify the implementation is NOT a mock, stub, placeholder, fake, or TODO-only path unless the task explicitly requires one
@@ -61,7 +59,7 @@ If any of these cannot be determined from the spec — the requirements are too 
 - Verify the tests prove the required behavior, not just scaffolding or a happy-path shell
 - Verify that any namespace or qualified-name access used at runtime (for example `React.X`, `module.Foo`, `pkg.Bar`) has a real value import or runtime binding, not only a type-only import or ambient type reference
 - Verify that any newly introduced runtime-sensitive dependency or packaging assumption (native modules, module-format boundaries, generated assets, required env vars, boot-time config) is reflected in validation or called out explicitly in `CONCERNS`
-- If any review check fails, fix the implementation, re-run validation, and repeat this step
+- If a check fails, fix it and re-run the validation it affects
 
 ## Critical Constraints
 - Do NOT update `tasks.md`

@@ -1,6 +1,6 @@
 ---
 name: kiroto-verify-completion
-description: Verify completion and success claims with fresh evidence. Use before claiming a task is complete, a fix works, tests pass, or a feature is ready for GO.
+description: Verify completion and success claims for kiroto spec work with fresh evidence. Use when a kiroto skill calls for it, or before claiming that a spec task, a fix to it, or its feature is complete when no review covers the current code. Do not use for work that has no spec in docs/specs/.
 allowed-tools: Read, Bash, Grep, Glob
 argument-hint: <claim-type> <claim>
 ---
@@ -13,12 +13,11 @@ This skill prevents false completion claims. A task, fix, or feature is only com
 
 ## When to Use
 
-- Before saying a task is complete
+- Before saying a task is complete, when no review covers the current code (review mode `off`, or the code changed after approval)
 - Before saying a bug is fixed
 - Before saying tests pass
-- Before moving to the next task in autonomous execution
 - Before reporting `GO` from feature-level validation
-- Before trusting another subagent's success report
+- Before trusting a subagent's success report that no review has covered
 
 Do not use this skill for early planning or speculative status updates.
 

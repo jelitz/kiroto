@@ -286,27 +286,25 @@ Skip subsections that are not relevant to this feature.
 
 ## Error Handling
 
-### Error Strategy
-Concrete error handling patterns and recovery mechanisms for each error type.
+Record only decisions specific to this feature. Refer to steering documents for baseline error handling and monitoring.
 
-### Error Categories and Responses
-**User Errors** (4xx): Invalid input → field-level validation; Unauthorized → auth guidance; Not found → navigation help
-**System Errors** (5xx): Infrastructure failures → graceful degradation; Timeouts → circuit breakers; Exhaustion → rate limiting  
-**Business Logic Errors** (422): Rule violations → condition explanations; State conflicts → transition guidance
+### Error Strategy
+For each failure this feature must handle: what triggers it, what the user or caller sees, and how the system recovers.
 
 **Process Flow Visualization** (when complex business logic exists):
 Include Mermaid flowchart only for complex error scenarios with business workflows.
 
 ### Monitoring
-Error tracking, logging, and health monitoring implementation.
+New error tracking, logging, or health signals this feature needs.
 
 ## Testing Strategy
 
-### Default sections (adapt names/sections to fit the domain)
-- Unit Tests: 3–5 items from core functions/modules (e.g., auth methods, subscription logic)
-- Integration Tests: 3–5 cross-component flows (e.g., webhook handling, notifications)
-- E2E/UI Tests (if applicable): 3–5 critical user paths (e.g., forms, dashboards)
-- Performance/Load (if applicable): 3–4 items (e.g., concurrency, high-volume ops)
+Derive test items from the acceptance criteria in requirements.md. List as many as the criteria need, and leave out levels this feature does not use.
+
+- Unit Tests: [component and behavior under test] — [requirement IDs, why it matters]
+- Integration Tests: [components and contract under test] — [requirement IDs, why it matters]
+- E2E/UI Tests (if applicable): [critical user flow] — [requirement IDs, why it matters]
+- Performance/Load (if applicable): [target and how it is measured] — [requirement IDs, why it matters]
 
 ## Optional Sections (include when relevant)
 

@@ -1,6 +1,6 @@
 ---
 name: kiroto-review
-description: Review a task implementation against approved specs, task boundaries, and verification evidence. Use after an implementer finishes a task, after remediation, or before accepting a task as complete.
+description: Review the implementation of a kiroto spec task against its approved spec, task boundary, and verification evidence. Use after an implementer finishes a spec task, after remediation, or before accepting the task as complete.
 allowed-tools: Read, Bash, Grep, Glob
 argument-hint: <task-id>
 ---
@@ -174,7 +174,7 @@ Escalate instead of papering over the issue when:
   - Boundary audit: CLEAN | <spillover / hidden dependency findings>
   - RED phase: VERIFIED | MISSING | N/A
 - FINDINGS:
-  1. <specific finding with exact files/spec refs>
+  1. <Critical | Important | Suggestion | FYI>: <specific finding with exact files/spec refs>
 - REMEDIATION: <mandatory if REJECTED>
 - SUMMARY: <one sentence>
 ```

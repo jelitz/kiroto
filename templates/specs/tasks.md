@@ -10,7 +10,7 @@ Put every executable task in a sub-task, even when its major task has only one. 
   - {{DETAIL_ITEM_1}}
   - {{DETAIL_ITEM_2}}
   - {{OBSERVABLE_COMPLETION_ITEM}} (At least one detail item should state the observable completion condition for this task.)
-  - _Boundary: {{COMPONENT_NAMES}}_ (Only for (P) tasks. Omit when scope is obvious.)
+  - _Boundary: {{COMPONENT_NAMES}}_ (Component names from design.md that this task may touch.)
   - _Depends: {{TASK_IDS}}_ (Only for non-obvious cross-boundary dependencies. Most tasks omit this.)
   - _Requirements: {{REQUIREMENT_IDS}}_ (IDs only; do not add descriptions or parentheses.)
 

@@ -1,6 +1,6 @@
 ---
 name: kiroto-debug
-description: Investigate implementation failures using root-cause-first debugging. Use when an implementer is blocked, verification fails, or repeated remediation does not converge.
+description: Investigate implementation failures in kiroto spec work using root-cause-first debugging. Use when an implementer is blocked, verification of a spec task fails, or repeated remediation does not converge.
 allowed-tools: Read, Bash, Grep, Glob, WebSearch, WebFetch
 argument-hint: <failure-summary>
 ---
@@ -66,7 +66,7 @@ Inspect the repository for local evidence:
 - Relevant changed files from `git diff`
 
 ### 3. Search the Web if Available
-If web access is available, search:
+For runtime, dependency, or platform failures, and whenever local evidence does not explain the failure, search:
 - The exact error message
 - The technology + symptom combination
 - Official documentation

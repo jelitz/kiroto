@@ -1,6 +1,6 @@
 ---
 name: kiroto-spec-requirements
-description: Generate EARS-format requirements based on project description and steering context. Use when generating requirements from project description.
+description: Generate EARS-format requirements.md for a kiroto spec from its project description and steering context. Use when a spec in docs/specs/ needs its requirements created or revised.
 allowed-tools: Read, Write, Edit, Glob, Grep, Agent, Skill, WebSearch, WebFetch, AskUserQuestion
 metadata:
   shared-rules: "ears-format.md, requirements-review-gate.md"
@@ -24,7 +24,7 @@ Reuse steering/spec context already available from conversation; load missing co
 Select skills for the current task even when steering/spec context is already available:
 - Read `docs/specs/{feature}/spec.json` for language and metadata
 - Read `docs/specs/{feature}/brief.md` if it exists (discovery context: problem, approach, scope decisions, boundary candidates)
-- Read `docs/specs/{feature}/requirements.md` for project description
+- Read `docs/specs/{feature}/requirements.md` for the project description, or for the current requirements when this is an update
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to feature scope, user personas, business/domain rules, compliance/security constraints, operational constraints, or existing product boundaries
 - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
@@ -39,7 +39,7 @@ Select skills for the current task even when steering/spec context is already av
 The following research areas are independent. Decide the optimal decomposition based on project complexity -- split, merge, add, or skip subagents as needed.
 
 **Delegate to subagent via Agent tool** (keeps exploration out of main context):
-- **Codebase hints** (brownfield projects): Dispatch a subagent to explore existing implementations that inform requirement scope. Example prompt: "Explore this codebase for existing features related to [feature area]. Summarize: (1) what already exists, (2) relevant interfaces/APIs, (3) patterns that new requirements should align with. Return a summary under 150 lines."
+- **Codebase hints** (brownfield projects): Dispatch a subagent to explore existing implementations that inform requirement scope. Example prompt: "Explore this codebase for existing features related to [feature area]. Summarize: (1) what already exists, (2) relevant interfaces/APIs, (3) patterns that new requirements should align with. Return only what affects requirement scope."
 - **Domain research** (when external knowledge is needed): Dispatch a subagent for WebSearch/WebFetch to research domain-specific requirements, standards, or best practices. Return a concise findings summary.
 - **Additional steering and playbooks**: If many steering files or local agent playbooks exist, dispatch a subagent to scan them and return only the sections relevant to this feature.
 
@@ -48,7 +48,7 @@ For greenfield projects with minimal codebase, skip subagent dispatch and load c
 After all research completes, synthesize findings in main context before generating requirements.
 
 ### Step 3: Generate Requirements Draft
-- Create initial requirements draft based on project description
+- Create initial requirements draft based on project description. For an update, start from the current requirements instead: keep their numbers, give new requirements the next unused numbers, and change only what the request covers
 - Group related functionality into logical requirement areas
 - Apply EARS format to all acceptance criteria
 - Use language specified in spec.json

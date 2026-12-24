@@ -2,7 +2,7 @@
 name: kiroto-impl
 description: Implement approved tasks, choosing how to parallelize and how to verify from the task graph. Runs all pending tasks autonomously or selected tasks manually.
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, MultiEdit, Bash, Glob, Grep, Agent, Workflow, WebSearch, WebFetch
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Agent, Workflow, WebSearch, WebFetch
 argument-hint: <feature-name> [task-numbers] [--review required|inline|off]
 ---
 
@@ -113,7 +113,7 @@ For each task:
 
 **b) Handle implementer status**:
 - Parse implementer status only from the exact `## Status Report` block and `- STATUS:` field.
-- If `STATUS` is missing, ambiguous, or replaced with prose, re-dispatch the implementer once requesting the exact structured status block only. Do NOT proceed to review without a parseable `READY_FOR_REVIEW | BLOCKED | NEEDS_CONTEXT` value.
+- If `STATUS` is missing, ambiguous, or replaced with prose, ask the same implementer once, through SendMessage with its agent ID, for the exact structured status block only; a newly dispatched agent would not know what was done. Do NOT proceed to review without a parseable `READY_FOR_REVIEW | BLOCKED | NEEDS_CONTEXT` value.
 - **READY_FOR_REVIEW** → proceed to review
 - **BLOCKED** → dispatch debug subagent (see section below); do NOT immediately skip
 - **NEEDS_CONTEXT** → re-dispatch once with the requested additional context; if still unresolved → dispatch debug subagent
@@ -129,7 +129,7 @@ For each task:
     - The worktree path and the exact diff range to review, and `VERIFICATION_GUIDE_PATH`: `${CLAUDE_PLUGIN_ROOT}/rules/verification.md`
     - From the second round on, every finding from earlier rounds of this task, so the reviewer can confirm each fix is still in place
   - The reviewer must apply the `kiroto-review` protocol to this task-local review.
-  - Preserve the existing task-specific context: task text, spec refs, `_Boundary:_` scope, validation commands, implementer report, and the actual `git diff` as the primary source of truth.
+  - Include the task-specific context: task text, spec refs, `_Boundary:_` scope, validation commands, implementer report, and the actual `git diff` as the primary source of truth.
   - The reviewer subagent will run `git diff` itself to read the actual code changes and verify against the spec
   - Dispatch a fresh `kiroto:kiroto-reviewer` agent, which has no editing tools
 - If review mode is `inline`:
@@ -144,8 +144,8 @@ For each task:
   - Before marking the task `[x]` or making any success claim, apply `kiroto-verify-completion` using fresh evidence from the current code state; then mark task `[x]` in tasks.md and perform selective git commit
 - Otherwise:
   - Parse reviewer verdict only from the exact `## Review Verdict` block and `- VERDICT:` field.
-  - If `VERDICT` is missing, ambiguous, or replaced with prose, re-dispatch the reviewer once requesting the exact structured verdict only. Do NOT mark the task complete, commit, or continue to the next task without a parseable `APPROVED | REJECTED` value.
-  - **APPROVED** → before marking the task `[x]` or making any success claim, apply `kiroto-verify-completion` using fresh evidence from the current code state; then mark task `[x]` in tasks.md and perform selective git commit
+  - If `VERDICT` is missing, ambiguous, or replaced with prose, ask the same reviewer once, through SendMessage with its agent ID, for the exact structured verdict only; a newly dispatched agent would have to guess it. Do NOT mark the task complete, commit, or continue to the next task without a parseable `APPROVED | REJECTED` value.
+  - **APPROVED** → mark task `[x]` in tasks.md and perform selective git commit. The review ran its checks on this diff, so apply `kiroto-verify-completion` first only if the code changed after the review
   - **REJECTED (round 1-2)** → re-dispatch implementer with review feedback
   - **REJECTED (round 3)** → dispatch debug subagent (see section below)
 
@@ -154,7 +154,7 @@ For each task:
 - Stage only the files actually changed for this task, plus tasks.md
 - Do not use `git add -A` or `git add .`: they would also stage the pre-existing changes noted in the baseline and files that belong to other lanes
 - Use `git add <file1> <file2> ...` with explicit file paths
-- Commit message format: `feat(<feature-name>): <task description>`
+- Commit message format: follow the repository's convention. If it has none, use `feat(<feature-name>): <task description>`
 
 **f) Record learnings**:
 - If this task revealed cross-cutting insights, append a one-line note to the `## Implementation Notes` section at the bottom of tasks.md
@@ -169,11 +169,11 @@ For each task:
 
 **Handle debug report**:
 - Require a `## Debug Report` and parse its exact `- NEXT_ACTION:` field (`RETRY_TASK | BLOCK_TASK | STOP_FOR_HUMAN`). If the protocol or a valid report is missing, stop this feature and report the missing input; do not guess a next action or dispatch another implementer.
-- If `NEXT_ACTION: STOP_FOR_HUMAN` → append `_Blocked: <ROOT_CAUSE>_` to tasks.md, stop the feature run, and report that human review is required before continuing
-- If `NEXT_ACTION: BLOCK_TASK` → append `_Blocked: <ROOT_CAUSE>_` to tasks.md, skip to next task
+- If `NEXT_ACTION: STOP_FOR_HUMAN` → append `_Blocked: <ROOT_CAUSE>_` to that task in tasks.md, stop the feature run, and report that human review is required before continuing
+- If `NEXT_ACTION: BLOCK_TASK` → append `_Blocked: <ROOT_CAUSE>_` to that task in tasks.md, skip to next task
 - If `NEXT_ACTION: RETRY_TASK` → preserve the current worktree; do NOT reset or discard unrelated changes. Spawn a **new** implementer subagent with the original task context (including selected skill guidance), the debug report's `FIX_PLAN`, `NOTES`, and the current `git diff`, and require it to repair the task with explicit edits only
   - If the new implementer succeeds (READY_FOR_REVIEW → reviewer APPROVED) → normal flow
-  - If the new implementer also fails → repeat debug cycle (max 2 debug rounds total). After 2 failed debug rounds → append `_Blocked: debug attempted twice, still failing — <ROOT_CAUSE>_` to tasks.md, skip
+  - If the new implementer also fails → repeat debug cycle (max 2 debug rounds total). After 2 failed debug rounds → append `_Blocked: debug attempted twice, still failing — <ROOT_CAUSE>_` to that task in tasks.md, skip
 - **Max 2 debug rounds per task**. Each round: fresh debug subagent → fresh implementer. If still failing after 2 rounds, the task is blocked.
 - Record debug findings in `## Implementation Notes` (this helps subsequent tasks avoid the same issue)
 
@@ -198,18 +198,18 @@ Before writing any code, read the relevant sections of requirements.md and desig
 - **REFACTOR**: Improve code structure, remove duplication. All tests must still pass.
 - **VERIFY**: All tests pass (new and existing), no regressions. Confirm verification method passes.
 - **REVIEW**:
-  - `required`: Apply `kiroto-review` before marking the task complete. If the host supports fresh subagents in manual mode, use a fresh reviewer; otherwise perform the review in the main context using the `kiroto-review` protocol. Do NOT continue until the verdict is parseably `APPROVED`.
+  - `required`: Before marking the task complete, dispatch a fresh `kiroto:kiroto-reviewer` agent with the review inputs from step c) of autonomous mode. Do NOT continue until the verdict is parseably `APPROVED`.
   - `inline`: Apply `kiroto-review` in the main context before marking the task complete.
   - `off`: Skip task-local review, but note that `kiroto-validate-impl` becomes the primary quality gate before any feature-level completion claim.
 - **MARK COMPLETE**:
-  - `required|inline`: Only after review returns `APPROVED`, apply `kiroto-verify-completion`, then update the checkbox from `- [ ]` to `- [x]` in tasks.md.
+  - `required|inline`: Only after review returns `APPROVED`, update the checkbox from `- [ ]` to `- [x]` in tasks.md. If the code changed after the review, apply `kiroto-verify-completion` first.
   - `off`: Apply `kiroto-verify-completion`, then update the checkbox from `- [ ]` to `- [x]` in tasks.md.
 
 ### Step 4: Final Validation
 
 **Autonomous mode**:
 - After all tasks complete, run `/kiroto-validate-impl {feature}` as a GO/NO-GO gate
-- If validation returns GO → before reporting feature success, apply `kiroto-verify-completion` to the feature-level claim using the validation result and fresh supporting evidence
+- If validation returns GO → report feature success with the validation report as evidence. `kiroto-validate-impl` applies `kiroto-verify-completion` to the feature-level claim before it returns GO
 - If validation returns NO-GO:
   - Run the tasks that validation appended under `Convergence` through the same cycle, and fix any other concrete findings from the report
   - Validate again after each round. Cap remediation at 3 rounds, and stop earlier if the number of blocking findings does not drop in two consecutive rounds; then report the remaining findings

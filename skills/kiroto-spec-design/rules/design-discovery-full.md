@@ -1,7 +1,7 @@
 # Full Discovery Process for Technical Design
 
 ## Objective
-Conduct comprehensive research and analysis to ensure the technical design is based on complete, accurate, and up-to-date information.
+Gather what the technical design depends on: the existing system, the external contracts it relies on, and the risks that would change it.
 
 ## Discovery Steps
 
@@ -21,18 +21,10 @@ Conduct comprehensive research and analysis to ensure the technical design is ba
 - Determine approach: extend vs refactor vs wrap
 
 ### 3. Technology Research
-**Investigate Best Practices and Solutions**:
-- **Use WebSearch** to find:
-  - Latest architectural patterns for similar problems
-  - Industry best practices for the technology stack
-  - Recent updates or changes in relevant technologies
-  - Common pitfalls and solutions
-
-- **Use WebFetch** to analyze:
-  - Official documentation for frameworks/libraries
-  - API references and usage examples
-  - Migration guides and breaking changes
-  - Performance benchmarks and comparisons
+**Look up what the design depends on and the repository cannot answer**:
+- Official documentation and API references for external services and libraries this feature adds or changes
+- Breaking changes, migration guides, and published limits that affect the design
+- Benchmarks or known issues, when the answer would change a decision
 
 ### 4. External Dependencies Investigation
 **For Each External Service/Library**:
@@ -64,17 +56,11 @@ Conduct comprehensive research and analysis to ensure the technical design is ba
 ## Research Guidelines
 
 ### When to Search
-**Always search for**:
-- External API documentation and updates
-- Security best practices for authentication/authorization
-- Performance optimization techniques for identified bottlenecks
-- Latest versions and migration paths for dependencies
-
-**Search if uncertain about**:
-- Architectural patterns for specific use cases
-- Industry standards for data formats/protocols
-- Compliance requirements (GDPR, HIPAA, etc.)
-- Scalability approaches for expected load
+Search when the answer would change the design and the repository does not hold it, for example:
+- Contracts, versions, and limits of external APIs and dependencies
+- Security or compliance requirements that apply to this feature (authentication, GDPR, HIPAA)
+- Performance or scaling approaches, when the expected load exceeds what the current design handles
+- Industry standards for data formats/protocols the feature must follow
 
 ### Sources
 Prefer official documentation and repositories over secondary sources.
