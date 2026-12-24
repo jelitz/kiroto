@@ -1,7 +1,6 @@
 ---
 name: kiroto-spec-status
 description: Show the phase, approvals, task progress, and next step of a kiroto spec. Use when the user asks how far a spec has come, what is left, or what to do next with it.
-allowed-tools: Read, Glob, Grep
 argument-hint: <feature-name>
 ---
 

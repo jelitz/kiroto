@@ -1,7 +1,6 @@
 ---
 name: kiroto-steering
 description: Maintain docs/steering/ as persistent project memory (bootstrap/sync). Use when initializing or updating steering documents.
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 metadata:
   shared-rules: "steering-principles.md"
 ---

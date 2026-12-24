@@ -1,7 +1,6 @@
 ---
 name: kiroto-spec-design
 description: Generate design.md for a kiroto spec, translating its requirements (WHAT) into architecture (HOW) with a discovery process. Use when a spec has approved requirements and its design needs to be created or revised.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Agent, Skill
 argument-hint: <feature-name> [-y]
 metadata:
   shared-rules: "design-principles.md, design-discovery-full.md, design-discovery-light.md, design-synthesis.md, design-review-gate.md"

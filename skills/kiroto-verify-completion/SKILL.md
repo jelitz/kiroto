@@ -1,7 +1,6 @@
 ---
 name: kiroto-verify-completion
 description: Verify completion and success claims for kiroto spec work with fresh evidence. Use when a kiroto skill calls for it, or before claiming that a spec task, a fix to it, or its feature is complete when no review covers the current code. Do not use for work that has no spec in docs/specs/.
-allowed-tools: Read, Bash, Grep, Glob
 argument-hint: <claim-type> <claim>
 ---
 

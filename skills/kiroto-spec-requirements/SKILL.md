@@ -1,7 +1,6 @@
 ---
 name: kiroto-spec-requirements
 description: Generate EARS-format requirements.md for a kiroto spec from its project description and steering context. Use when a spec in docs/specs/ needs its requirements created or revised.
-allowed-tools: Read, Write, Edit, Glob, Grep, Agent, Skill, WebSearch, WebFetch, AskUserQuestion
 metadata:
   shared-rules: "ears-format.md, requirements-review-gate.md"
 ---

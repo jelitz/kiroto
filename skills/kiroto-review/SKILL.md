@@ -1,7 +1,6 @@
 ---
 name: kiroto-review
 description: Review the implementation of a kiroto spec task against its approved spec, task boundary, and verification evidence. Use after an implementer finishes a spec task, after remediation, or before accepting the task as complete.
-allowed-tools: Read, Bash, Grep, Glob
 argument-hint: <task-id>
 ---
 

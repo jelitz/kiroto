@@ -1,7 +1,6 @@
 ---
 name: kiroto-spec-tasks
 description: Generate tasks.md for a kiroto spec from its requirements and design. Use when a spec has an approved design and its implementation task list needs to be created or revised.
-allowed-tools: Read, Write, Edit, Glob, Grep, Agent
 argument-hint: <feature-name> [-y] [--sequential]
 metadata:
   shared-rules: "tasks-generation.md, tasks-parallel-analysis.md"

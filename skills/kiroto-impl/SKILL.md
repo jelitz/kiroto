@@ -2,7 +2,7 @@
 name: kiroto-impl
 description: Implement approved tasks, choosing how to parallelize and how to verify from the task graph. Runs all pending tasks autonomously or selected tasks manually.
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Agent, Workflow, WebSearch, WebFetch
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 argument-hint: <feature-name> [task-numbers] [--review required|inline|off]
 ---
 

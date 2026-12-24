@@ -1,7 +1,7 @@
 ---
 name: kiroto-spec-quick
 description: Run all four kiroto spec phases (init, requirements, design, tasks) in one pass for a small feature. It asks for approval after each document, or records all of them as approved without asking when --auto is given. Use only when the user asks to do the spec phases in one pass, and pass --auto only when they chose to skip the approvals.
-allowed-tools: Read, Skill, Bash, Write, Glob, Agent
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 argument-hint: <project-description> [--auto]
 ---
 

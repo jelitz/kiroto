@@ -1,7 +1,7 @@
 ---
 name: kiroto-spec-batch
 description: Create complete specs (requirements, design, tasks) for all features in docs/steering/roadmap.md using parallel subagent dispatch by dependency wave. Use only when the user chooses to create all roadmap specs at once, because it records every document as approved without asking in between.
-allowed-tools: Read, Glob, Grep, Agent
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 ---
 
 # kiroto-spec-batch Skill

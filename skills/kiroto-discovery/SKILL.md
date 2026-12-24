@@ -1,7 +1,6 @@
 ---
 name: kiroto-discovery
 description: Clarifies what to build before any code or spec is written. Checks existing specs, asks questions, compares approaches, and decides whether the work updates an existing spec, needs one or more new specs, or needs no spec. Use when the user brings a new software feature or product idea whose requirements, scope, or design are still open, wants to plan or spec out a change, or describes work large enough to split into several specs. Do not use for bug fixes, config changes, small well-defined edits, questions about existing code, or continuing a spec that is already in progress.
-allowed-tools: Read, Write, Glob, Grep, Agent, Skill, WebSearch, WebFetch, AskUserQuestion
 argument-hint: <idea-or-request>
 ---
 
